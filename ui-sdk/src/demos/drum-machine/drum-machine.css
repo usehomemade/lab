@@ -1,0 +1,1112 @@
+.drum-machine-root {
+  --dm-accent: var(--demo-accent, #ff6a2b);
+  --dm-ink: #ece4d2;
+  --dm-ink-dim: #a69e8e;
+  --dm-red: #ff4a2a;
+  --dm-orange: #ff8a1e;
+  --dm-yellow: #ffc83a;
+  --dm-cream: #f1e7cf;
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  padding: clamp(8px, 2.2vw, 32px);
+  color: var(--dm-ink);
+  font-family: "Inter", "SF Pro Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.drum-machine-root *,
+.drum-machine-root *::before,
+.drum-machine-root *::after {
+  box-sizing: border-box;
+}
+.drum-machine-root button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+/* Chassis: walnut cheeks around a brushed, anodised panel */
+.drum-machine-root .dm-chassis {
+  position: relative;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 26px;
+  border-radius: 22px;
+  filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.55)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.drum-machine-root .dm-cheek {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  border-radius: 18px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.55)),
+    repeating-linear-gradient(178deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 7px, rgba(255, 210, 160, 0.05) 7px 8px, transparent 8px 13px),
+    repeating-linear-gradient(182deg, rgba(60, 25, 8, 0.35) 0 1px, transparent 1px 19px),
+    linear-gradient(180deg, #6b3a1f, #4a2412 45%, #5b2f17 70%, #3a1c0d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.25),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.6);
+}
+.drum-machine-root .dm-cheek[data-side="left"] {
+  left: 0;
+}
+.drum-machine-root .dm-cheek[data-side="right"] {
+  right: 0;
+}
+.drum-machine-root .dm-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 26px 30px 28px;
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 70% at 50% -20%, rgba(255, 255, 255, 0.07), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 2px, rgba(0, 0, 0, 0.05) 2px 3px),
+    linear-gradient(180deg, #2a2a2e, #1d1d20 40%, #18181b);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8),
+    0 0 0 1px #0b0b0c;
+}
+.drum-machine-root .dm-screw {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d9d6cf, #8a8780 45%, #3d3b37 80%);
+  box-shadow:
+    0 1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.5),
+    0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+.drum-machine-root .dm-screw::after {
+  content: "";
+  position: absolute;
+  inset: 4.5px 1.5px;
+  border-radius: 1px;
+  background: #2a2825;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: rotate(var(--r, 30deg));
+}
+.drum-machine-root .dm-screw[data-pos="tl"] { top: 9px; left: 9px; --r: 32deg; }
+.drum-machine-root .dm-screw[data-pos="tr"] { top: 9px; right: 9px; --r: -18deg; }
+.drum-machine-root .dm-screw[data-pos="bl"] { bottom: 9px; left: 9px; --r: 75deg; }
+.drum-machine-root .dm-screw[data-pos="br"] { bottom: 9px; right: 9px; --r: 5deg; }
+
+.drum-machine-root section {
+  position: relative;
+  min-width: 0;
+}
+.drum-machine-root section + section::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: -10px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.7) 8%, rgba(0, 0, 0, 0.7) 92%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.drum-machine-root .dm-print {
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dm-ink-dim);
+}
+
+/* Head: brand plate, screen, transport, master */
+.drum-machine-root .dm-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "brand brand brand"
+    "screen transport master";
+  gap: 14px 26px;
+  align-items: center;
+}
+.drum-machine-root .dm-brand {
+  grid-area: brand;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-left: 14px;
+}
+.drum-machine-root .dm-logo {
+  font-size: 26px;
+  font-weight: 850;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  color: var(--dm-cream);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+}
+.drum-machine-root .dm-logo i {
+  color: var(--dm-accent);
+  font-style: italic;
+}
+.drum-machine-root .dm-model {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--dm-ink);
+  text-transform: uppercase;
+}
+.drum-machine-root .dm-model em {
+  font-style: normal;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--dm-ink-dim);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.drum-machine-root .dm-agent-lamp {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dm-ink-dim);
+}
+.drum-machine-root[data-agent-live] .dm-agent-lamp {
+  color: var(--dm-ink);
+}
+.drum-machine-root[data-agent-live] .dm-agent-lamp .dm-led {
+  --led: #7dffb0;
+  background: radial-gradient(circle at 40% 35%, #f4fff8, var(--led) 45%, color-mix(in oklab, var(--led) 60%, #000));
+  box-shadow: 0 0 6px var(--led), 0 0 16px color-mix(in oklab, var(--led) 60%, transparent);
+  animation: dm-blink 0.9s ease-in-out infinite alternate;
+}
+
+.drum-machine-root .dm-led {
+  --led: var(--dm-accent);
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #5a3a30, #2a1410 70%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.drum-machine-root .dm-screen {
+  grid-area: screen;
+  position: relative;
+  height: 196px;
+  border-radius: 12px;
+  padding: 7px;
+  background: linear-gradient(180deg, #0c0c0e, #141417);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.drum-machine-root .dm-display-canvas {
+  position: absolute;
+  inset: 7px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #050506;
+}
+.drum-machine-root .dm-display-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.drum-machine-root .dm-glass {
+  position: absolute;
+  inset: 7px;
+  border-radius: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 28%, transparent 29%, transparent 70%, rgba(255, 255, 255, 0.03) 100%),
+    radial-gradient(140% 90% at 50% 120%, transparent 60%, rgba(0, 0, 0, 0.55));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+.drum-machine-root .dm-hud {
+  position: absolute;
+  z-index: 2;
+  left: 20px;
+  top: 16px;
+  display: flex;
+  gap: 18px;
+  font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+  pointer-events: none;
+}
+.drum-machine-root .dm-hud-cell {
+  display: grid;
+  gap: 1px;
+}
+.drum-machine-root .dm-hud-cell small {
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 200, 140, 0.55);
+}
+.drum-machine-root .dm-hud-cell b {
+  font-size: 19px;
+  font-weight: 600;
+  color: #ffd9a0;
+  text-shadow: 0 0 8px rgba(255, 140, 50, 0.8), 0 0 18px rgba(255, 100, 30, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+.drum-machine-root .dm-hud-alert {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  top: 18px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffe0b0;
+  background: rgba(255, 90, 30, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 50, 0.5), 0 0 16px rgba(255, 90, 30, 0.35);
+  animation: dm-blink 1.1s ease-in-out infinite alternate;
+}
+
+.drum-machine-root .dm-transport {
+  grid-area: transport;
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+  width: 196px;
+}
+.drum-machine-root .dm-play-wrap {
+  border-radius: 12px;
+}
+.drum-machine-root .dm-play {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 64px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
+    linear-gradient(180deg, #3a3a3f, #232327);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 4px 0 #0a0a0b,
+    0 7px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+.drum-machine-root .dm-play:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 1px 0 #0a0a0b,
+    0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.drum-machine-root .dm-play:focus-visible,
+.drum-machine-root .dm-clear:focus-visible,
+.drum-machine-root .dm-strip-head:focus-visible {
+  outline: 2px solid var(--dm-accent);
+  outline-offset: 3px;
+}
+.drum-machine-root .dm-play-icon {
+  width: 0;
+  height: 0;
+  border-left: 15px solid var(--dm-cream);
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+.drum-machine-root .dm-play[data-pressed] .dm-play-icon {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--dm-cream);
+}
+.drum-machine-root .dm-play-text {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.drum-machine-root .dm-play .dm-led {
+  margin-left: auto;
+  width: 10px;
+  height: 10px;
+}
+.drum-machine-root .dm-play[data-pressed] .dm-led {
+  background: radial-gradient(circle at 40% 35%, #fff4e8, var(--dm-accent) 45%, #8a2a08);
+  box-shadow: 0 0 8px var(--dm-accent), 0 0 22px color-mix(in oklab, var(--dm-accent) 70%, transparent);
+}
+.drum-machine-root[data-playing] .dm-play .dm-led {
+  animation: dm-pulse calc(60s / 120) ease-out infinite;
+}
+
+.drum-machine-root .dm-bank {
+  display: grid;
+  gap: 6px;
+  border-radius: 10px;
+}
+.drum-machine-root .dm-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  isolation: isolate;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 9px;
+  background: #0d0d0f;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.drum-machine-root .dm-seg-indicator {
+  position: absolute;
+  z-index: -1;
+  top: var(--segmented-control-indicator-top);
+  left: var(--segmented-control-indicator-left);
+  width: var(--segmented-control-indicator-width);
+  height: var(--segmented-control-indicator-height);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffb070, var(--dm-accent) 55%, #c9420f);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 14px color-mix(in oklab, var(--dm-accent) 75%, transparent),
+    0 0 34px color-mix(in oklab, var(--dm-accent) 35%, transparent);
+  transition: left 220ms cubic-bezier(0.2, 0.8, 0.2, 1), width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.drum-machine-root .dm-seg-indicator:not([data-visible]) {
+  opacity: 0;
+}
+.drum-machine-root .dm-seg-indicator[data-activation-direction="none"] {
+  transition: none;
+}
+.drum-machine-root .dm-seg-item {
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dm-ink-dim);
+  cursor: pointer;
+}
+.drum-machine-root .dm-seg-item[data-checked],
+.drum-machine-root .dm-seg-item[aria-checked="true"] {
+  background: transparent;
+  color: #2a0d02;
+}
+.drum-machine-root .dm-seg-item:focus-visible {
+  outline: 2px solid var(--dm-cream);
+  outline-offset: 1px;
+}
+.drum-machine-root .dm-clear {
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dm-ink-dim);
+  background: linear-gradient(180deg, #2c2c30, #222225);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #0a0a0b, 0 3px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.drum-machine-root .dm-clear:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 #0a0a0b;
+}
+
+.drum-machine-root .dm-master {
+  grid-area: master;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 14px 16px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.1));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Knobs */
+.drum-machine-root .dm-knob {
+  --size: 46px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.drum-machine-root .dm-knob[data-size="sm"] {
+  --size: 32px;
+}
+.drum-machine-root .dm-knob[data-size="lg"] {
+  --size: 72px;
+}
+.drum-machine-root .dm-knob-hit {
+  position: relative;
+  width: calc(var(--size) + 16px);
+  height: calc(var(--size) + 16px);
+  touch-action: none;
+  cursor: ns-resize;
+}
+.drum-machine-root .dm-knob-slider,
+.drum-machine-root .dm-knob-control,
+.drum-machine-root .dm-knob-track {
+  position: absolute;
+  inset: 0;
+}
+.drum-machine-root .dm-knob-track {
+  opacity: 0;
+}
+.drum-machine-root .dm-knob-thumb {
+  width: 1px;
+  height: 1px;
+}
+.drum-machine-root .dm-knob-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 225deg, rgba(241, 231, 207, 0.55) 0 1.6deg, transparent 1.6deg 27deg);
+  -webkit-mask:
+    conic-gradient(from 224deg, #000 0 272deg, transparent 272deg),
+    radial-gradient(closest-side, transparent 85%, #000 86% 97%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask:
+    conic-gradient(from 224deg, #000 0 272deg, transparent 272deg) intersect,
+    radial-gradient(closest-side, transparent 85%, #000 86% 97%, transparent 98%);
+}
+.drum-machine-root .dm-knob-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from var(--from), var(--dm-accent) 0 var(--len), transparent var(--len));
+  -webkit-mask: radial-gradient(closest-side, transparent 71%, #000 72% 79%, transparent 80%);
+  mask: radial-gradient(closest-side, transparent 71%, #000 72% 79%, transparent 80%);
+  filter: drop-shadow(0 0 3px var(--dm-accent)) drop-shadow(0 0 6px color-mix(in oklab, var(--dm-accent) 60%, transparent));
+}
+.drum-machine-root .dm-knob-body {
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, #3a3a3f 0 3deg, #121214 3deg 6deg);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05),
+    0 5px 8px rgba(0, 0, 0, 0.65),
+    0 10px 18px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7);
+  transition: box-shadow 200ms ease-out;
+}
+.drum-machine-root .dm-knob-cap {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 18%, rgba(255, 255, 255, 0.025) 19%, transparent 20%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 2.5px),
+    conic-gradient(from 200deg, #2a2a2e, #5c5c63 40deg, #2b2b2f 110deg, #1c1c1f 200deg, #4a4a50 290deg, #2a2a2e),
+    #2b2b2f;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.8);
+  transform: rotate(var(--rot));
+  transition: transform 60ms linear;
+}
+.drum-machine-root .dm-knob-pointer {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  width: 2.5px;
+  height: 32%;
+  margin-left: -1.25px;
+  border-radius: 2px;
+  background: var(--dm-cream);
+  box-shadow: 0 0 4px rgba(255, 240, 210, 0.6);
+}
+.drum-machine-root .dm-knob[data-size="lg"] .dm-knob-cap {
+  inset: 10%;
+}
+.drum-machine-root .dm-knob-hit:has(:focus-visible) .dm-knob-body {
+  box-shadow:
+    0 0 0 2px var(--dm-accent),
+    0 5px 8px rgba(0, 0, 0, 0.65),
+    0 10px 18px rgba(0, 0, 0, 0.35);
+}
+.drum-machine-root .dm-knob-label {
+  display: grid;
+  justify-items: center;
+  min-width: calc(var(--size) + 16px);
+}
+.drum-machine-root .dm-knob-caption,
+.drum-machine-root .dm-knob-value {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: opacity 140ms ease-out;
+}
+.drum-machine-root .dm-knob-caption {
+  color: var(--dm-ink-dim);
+}
+.drum-machine-root .dm-knob-value {
+  opacity: 0;
+  letter-spacing: 0.04em;
+  color: #ffd9a0;
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  text-shadow: 0 0 8px rgba(255, 140, 50, 0.7);
+}
+.drum-machine-root .dm-knob:is(:hover, [data-turning], [data-agent-flash]) .dm-knob-value,
+.drum-machine-root .dm-knob:has(:focus-visible) .dm-knob-value {
+  opacity: 1;
+}
+.drum-machine-root .dm-knob:is(:hover, [data-turning], [data-agent-flash]) .dm-knob-caption,
+.drum-machine-root .dm-knob:has(:focus-visible) .dm-knob-caption {
+  opacity: 0;
+}
+.drum-machine-root .dm-knob[data-agent-flash] .dm-knob-body {
+  animation: dm-agent-knob 1.4s ease-out;
+}
+.drum-machine-root .dm-knob[data-agent-flash] .dm-knob-cap {
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Voice strips */
+.drum-machine-root .dm-voices {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+}
+.drum-machine-root .dm-strip {
+  display: grid;
+  gap: 8px;
+  padding: 8px 6px 9px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.drum-machine-root .dm-strip-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 7px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 7px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+.drum-machine-root .dm-strip-head:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.drum-machine-root .dm-strip-head:active {
+  background: rgba(255, 255, 255, 0.07);
+}
+.drum-machine-root .dm-strip-head .dm-led {
+  grid-row: 1 / 3;
+}
+.drum-machine-root .dm-strip-short {
+  font-size: 15px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--dm-cream);
+}
+.drum-machine-root .dm-strip-name {
+  font-size: 8.5px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dm-ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drum-machine-root .dm-strip-knobs {
+  display: flex;
+  justify-content: space-between;
+}
+.drum-machine-root .dm-led[data-hit] {
+  animation: dm-hit 260ms ease-out;
+}
+
+/* Sequencer */
+.drum-machine-root .dm-seq-scroll,
+.drum-machine-root .dm-notes-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3f transparent;
+}
+.drum-machine-root .dm-seq-scroll {
+  display: grid;
+  gap: 7px;
+  padding-bottom: 4px;
+}
+.drum-machine-root .dm-row,
+.drum-machine-root .dm-ruler {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+}
+.drum-machine-root .dm-row-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dm-ink-dim);
+  white-space: nowrap;
+}
+.drum-machine-root .dm-row-label b {
+  width: 22px;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--dm-cream);
+}
+.drum-machine-root .dm-ruler-steps,
+.drum-machine-root .dm-pads {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  column-gap: 6px;
+}
+.drum-machine-root :is(.dm-ruler-steps > span, .dm-pad, .dm-note)[data-step="5"],
+.drum-machine-root :is(.dm-ruler-steps > span, .dm-pad, .dm-note)[data-step="9"],
+.drum-machine-root :is(.dm-ruler-steps > span, .dm-pad, .dm-note)[data-step="13"] {
+  margin-left: 8px;
+}
+.drum-machine-root [data-beat="0"] { --c: var(--dm-red); }
+.drum-machine-root [data-beat="1"] { --c: var(--dm-orange); }
+.drum-machine-root [data-beat="2"] { --c: var(--dm-yellow); }
+.drum-machine-root [data-beat="3"] { --c: var(--dm-cream); }
+.drum-machine-root .dm-ruler-steps > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 9px;
+  color: var(--dm-ink-dim);
+}
+.drum-machine-root .dm-ruler-led {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--c) 18%, #0c0c0d);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.drum-machine-root .dm-pad {
+  position: relative;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(180deg, color-mix(in oklab, var(--c) 27%, #1a1a1d), color-mix(in oklab, var(--c) 15%, #0d0d0f));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 #08080a,
+    0 5px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 120ms ease-out;
+}
+.drum-machine-root .dm-pad:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 #08080a,
+    0 2px 4px rgba(0, 0, 0, 0.5);
+}
+.drum-machine-root .dm-pad-led {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.drum-machine-root .dm-pad[data-selected] {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(180deg, color-mix(in oklab, var(--c) 92%, #fff), color-mix(in oklab, var(--c) 82%, #000));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 3px 0 #08080a,
+    0 0 14px color-mix(in oklab, var(--c) 55%, transparent),
+    0 4px 22px color-mix(in oklab, var(--c) 35%, transparent);
+}
+.drum-machine-root .dm-pad[data-selected] .dm-pad-led {
+  background: radial-gradient(circle at 40% 35%, #fff, #fff6e0 50%, color-mix(in oklab, var(--c) 60%, #fff));
+  box-shadow: 0 0 6px #fff, 0 0 12px var(--c);
+}
+.drum-machine-root .dm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.drum-machine-root .dm-pads:focus-visible {
+  outline: none;
+}
+.drum-machine-root .dm-pad:focus-visible,
+.drum-machine-root .dm-pads:focus-within .dm-pad[data-highlighted] {
+  outline: 2px solid var(--dm-cream);
+  outline-offset: 2px;
+}
+.drum-machine-root[data-playhead="1"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="1"],
+.drum-machine-root[data-playhead="2"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="2"],
+.drum-machine-root[data-playhead="3"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="3"],
+.drum-machine-root[data-playhead="4"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="4"],
+.drum-machine-root[data-playhead="5"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="5"],
+.drum-machine-root[data-playhead="6"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="6"],
+.drum-machine-root[data-playhead="7"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="7"],
+.drum-machine-root[data-playhead="8"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="8"],
+.drum-machine-root[data-playhead="9"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="9"],
+.drum-machine-root[data-playhead="10"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="10"],
+.drum-machine-root[data-playhead="11"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="11"],
+.drum-machine-root[data-playhead="12"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="12"],
+.drum-machine-root[data-playhead="13"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="13"],
+.drum-machine-root[data-playhead="14"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="14"],
+.drum-machine-root[data-playhead="15"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="15"],
+.drum-machine-root[data-playhead="16"] :is(.dm-pad, .dm-note, .dm-ruler-steps > span)[data-step="16"] {
+  filter: brightness(1.55) saturate(1.1);
+}
+.drum-machine-root[data-playhead="1"] .dm-ruler-steps > span[data-step="1"] .dm-ruler-led,
+.drum-machine-root[data-playhead="2"] .dm-ruler-steps > span[data-step="2"] .dm-ruler-led,
+.drum-machine-root[data-playhead="3"] .dm-ruler-steps > span[data-step="3"] .dm-ruler-led,
+.drum-machine-root[data-playhead="4"] .dm-ruler-steps > span[data-step="4"] .dm-ruler-led,
+.drum-machine-root[data-playhead="5"] .dm-ruler-steps > span[data-step="5"] .dm-ruler-led,
+.drum-machine-root[data-playhead="6"] .dm-ruler-steps > span[data-step="6"] .dm-ruler-led,
+.drum-machine-root[data-playhead="7"] .dm-ruler-steps > span[data-step="7"] .dm-ruler-led,
+.drum-machine-root[data-playhead="8"] .dm-ruler-steps > span[data-step="8"] .dm-ruler-led,
+.drum-machine-root[data-playhead="9"] .dm-ruler-steps > span[data-step="9"] .dm-ruler-led,
+.drum-machine-root[data-playhead="10"] .dm-ruler-steps > span[data-step="10"] .dm-ruler-led,
+.drum-machine-root[data-playhead="11"] .dm-ruler-steps > span[data-step="11"] .dm-ruler-led,
+.drum-machine-root[data-playhead="12"] .dm-ruler-steps > span[data-step="12"] .dm-ruler-led,
+.drum-machine-root[data-playhead="13"] .dm-ruler-steps > span[data-step="13"] .dm-ruler-led,
+.drum-machine-root[data-playhead="14"] .dm-ruler-steps > span[data-step="14"] .dm-ruler-led,
+.drum-machine-root[data-playhead="15"] .dm-ruler-steps > span[data-step="15"] .dm-ruler-led,
+.drum-machine-root[data-playhead="16"] .dm-ruler-steps > span[data-step="16"] .dm-ruler-led {
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c), 0 0 14px var(--c);
+}
+.drum-machine-root[data-playhead] .dm-pad[data-selected]:is(.drum-machine-root[data-playhead="1"] [data-step="1"], .drum-machine-root[data-playhead="2"] [data-step="2"], .drum-machine-root[data-playhead="3"] [data-step="3"], .drum-machine-root[data-playhead="4"] [data-step="4"], .drum-machine-root[data-playhead="5"] [data-step="5"], .drum-machine-root[data-playhead="6"] [data-step="6"], .drum-machine-root[data-playhead="7"] [data-step="7"], .drum-machine-root[data-playhead="8"] [data-step="8"], .drum-machine-root[data-playhead="9"] [data-step="9"], .drum-machine-root[data-playhead="10"] [data-step="10"], .drum-machine-root[data-playhead="11"] [data-step="11"], .drum-machine-root[data-playhead="12"] [data-step="12"], .drum-machine-root[data-playhead="13"] [data-step="13"], .drum-machine-root[data-playhead="14"] [data-step="14"], .drum-machine-root[data-playhead="15"] [data-step="15"], .drum-machine-root[data-playhead="16"] [data-step="16"]) {
+  transform: translateY(1px) scale(0.97);
+}
+.drum-machine-root .dm-row[data-agent-flash] .dm-pads {
+  animation: dm-agent-row 1.4s ease-out;
+  border-radius: 8px;
+}
+
+/* Bass synth */
+.drum-machine-root .dm-bass {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.drum-machine-root .dm-bass-panel {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.1));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.drum-machine-root .dm-bass-title {
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dm-ink-dim);
+}
+.drum-machine-root .dm-bass-title b {
+  margin-right: 6px;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dm-cream);
+}
+.drum-machine-root .dm-bass-knobs {
+  display: flex;
+  gap: 8px;
+}
+.drum-machine-root .dm-notes {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  column-gap: 6px;
+  height: 100%;
+  padding: 10px 0 4px;
+}
+.drum-machine-root .dm-note {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 6px;
+  min-width: 26px;
+  border-radius: 6px;
+}
+.drum-machine-root .dm-note-name {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6c665c;
+  font-variant-numeric: tabular-nums;
+}
+.drum-machine-root .dm-note[data-on] .dm-note-name {
+  color: #ffd9a0;
+  text-shadow: 0 0 6px rgba(255, 140, 50, 0.7);
+}
+.drum-machine-root .dm-note-num {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 8.5px;
+  color: var(--dm-ink-dim);
+}
+.drum-machine-root .dm-note-slider {
+  position: relative;
+  width: 26px;
+  min-height: 92px;
+  height: 100%;
+}
+.drum-machine-root .dm-note-control {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.drum-machine-root .dm-note-track {
+  position: relative;
+  width: 6px;
+  height: 100%;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / 13 - 1px), rgba(255, 255, 255, 0.06) calc(100% / 13 - 1px) calc(100% / 13)),
+    #0b0b0c;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.drum-machine-root .dm-note-fill {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: linear-gradient(0deg, color-mix(in oklab, var(--c) 50%, #000), var(--c));
+  box-shadow: 0 0 8px color-mix(in oklab, var(--c) 60%, transparent);
+}
+.drum-machine-root .dm-note-thumb {
+  left: 50%;
+  width: 22px;
+  height: 11px;
+  margin-left: -11px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.55) 45% 55%, transparent 55%),
+    linear-gradient(180deg, #f6f2ea, #b9b4aa);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7), inset 0 1px 0 #fff;
+}
+.drum-machine-root .dm-note-thumb:has(:focus-visible) {
+  outline: 2px solid var(--dm-accent);
+  outline-offset: 2px;
+}
+.drum-machine-root .dm-note:not([data-on]) .dm-note-thumb {
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.55) 45% 55%, transparent 55%),
+    linear-gradient(180deg, #77746e, #4b4944);
+}
+.drum-machine-root .dm-note[data-agent-flash] {
+  animation: dm-agent-row 1.4s ease-out;
+}
+
+@keyframes dm-agent-knob {
+  0%, 30% {
+    box-shadow:
+      0 0 0 2px var(--dm-accent),
+      0 0 22px var(--dm-accent),
+      0 0 44px color-mix(in oklab, var(--dm-accent) 50%, transparent),
+      0 5px 8px rgba(0, 0, 0, 0.65);
+  }
+}
+@keyframes dm-agent-row {
+  0%, 25% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--dm-accent) 80%, transparent),
+      0 0 24px color-mix(in oklab, var(--dm-accent) 45%, transparent);
+    background: color-mix(in oklab, var(--dm-accent) 10%, transparent);
+  }
+}
+@keyframes dm-hit {
+  0% {
+    background: radial-gradient(circle at 40% 35%, #fff, var(--dm-accent) 55%);
+    box-shadow: 0 0 8px var(--dm-accent), 0 0 18px var(--dm-accent);
+  }
+}
+@keyframes dm-pulse {
+  0% {
+    filter: brightness(1.6);
+  }
+}
+@keyframes dm-blink {
+  to {
+    opacity: 0.55;
+  }
+}
+.drum-machine-root .dm-play-wrap[data-agent-flash],
+.drum-machine-root .dm-bank[data-agent-flash] {
+  animation: dm-agent-row 1.4s ease-out;
+}
+
+/* Medium widths */
+@container (max-width: 1080px) {
+  .drum-machine-root .dm-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand brand"
+      "screen screen"
+      "transport master";
+  }
+  .drum-machine-root .dm-transport {
+    width: auto;
+    grid-template-columns: 1.2fr 1fr auto;
+    align-items: end;
+  }
+  .drum-machine-root .dm-voices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Phones */
+@container (max-width: 700px) {
+  .drum-machine-root .dm-chassis {
+    padding: 0 12px;
+  }
+  .drum-machine-root .dm-cheek {
+    width: 18px;
+    border-radius: 12px;
+  }
+  .drum-machine-root .dm-panel {
+    padding: 22px 14px 20px;
+    gap: 16px;
+  }
+  .drum-machine-root .dm-head {
+    grid-template-columns: 1fr;
+    grid-template-areas: "brand" "screen" "transport" "master";
+  }
+  .drum-machine-root .dm-brand {
+    padding-left: 10px;
+    gap: 10px;
+  }
+  .drum-machine-root .dm-logo {
+    font-size: 22px;
+  }
+  .drum-machine-root .dm-model em {
+    display: none;
+  }
+  .drum-machine-root .dm-screen {
+    height: 168px;
+  }
+  .drum-machine-root .dm-hud {
+    left: 16px;
+    gap: 14px;
+  }
+  .drum-machine-root .dm-hud-cell b {
+    font-size: 16px;
+  }
+  .drum-machine-root .dm-hud-alert {
+    top: auto;
+    bottom: 16px;
+    right: 14px;
+  }
+  .drum-machine-root .dm-transport {
+    grid-template-columns: 1fr 1fr;
+  }
+  .drum-machine-root .dm-play-wrap {
+    grid-row: span 2;
+  }
+  .drum-machine-root .dm-play {
+    height: 100%;
+    min-height: 76px;
+  }
+  .drum-machine-root .dm-master {
+    justify-content: space-around;
+  }
+  .drum-machine-root .dm-voices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .drum-machine-root .dm-knob[data-size="sm"] {
+    --size: 34px;
+  }
+  .drum-machine-root .dm-seq-scroll > * {
+    min-width: 720px;
+  }
+  .drum-machine-root .dm-row,
+  .drum-machine-root .dm-ruler {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .drum-machine-root .dm-row-label {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    height: 100%;
+    align-items: center;
+    background: linear-gradient(90deg, #1c1c1f 75%, transparent);
+    font-size: 0;
+  }
+  .drum-machine-root .dm-pad {
+    height: 40px;
+  }
+  .drum-machine-root .dm-bass {
+    grid-template-columns: 1fr;
+  }
+  .drum-machine-root .dm-bass-knobs {
+    justify-content: space-between;
+  }
+  .drum-machine-root .dm-notes {
+    min-width: 640px;
+    height: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drum-machine-root *,
+  .drum-machine-root *::before,
+  .drum-machine-root *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

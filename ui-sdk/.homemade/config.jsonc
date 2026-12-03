@@ -1,0 +1,19 @@
+{
+  "$schema": "https://www.homemade.dev/schemas/latest/config.json",
+  // This project's root directory is ui-sdk/ in the usehomemade/lab repo.
+  "install": ["npm ci", "npm run build"],
+  "env_schema": [
+    // Set in the project's env vars. The server reads it; it never reaches the browser.
+    "OPENAI_API_KEY",
+    { "key": "OPENAI_MODEL", "default": "gpt-5.6-terra" },
+  ],
+  "services": {
+    "web": {
+      "cmd": "exec node server.mjs",
+      "displayName": "UI SDK lab",
+      "healthcheck": { "path": "/api/health" },
+      "port": 3000,
+      "url": true,
+    },
+  },
+}

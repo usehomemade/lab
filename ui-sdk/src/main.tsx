@@ -1,6 +1,11 @@
+import "./agent/bridge";
+import "./styles/app.css";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { demos } from "./demos/registry";
+import { App } from "./shell/App";
 
 createRoot(document.getElementById("root")!).render(
-  <ul>{demos.map((d) => <li key={d.meta.id}>{d.meta.title}</li>)}</ul>
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );
