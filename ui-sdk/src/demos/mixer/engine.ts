@@ -489,6 +489,14 @@ export class MixerEngine {
     set(this.master.fader.gain, dbToGain(m.fader) * 1.6);
   }
 
+  /** Builds the context if needed and resumes it inside a user gesture, without starting playback. */
+  unlock() {
+    if (!this.ctx) this.build();
+    const ctx = this.ctx!;
+    if (ctx.state !== "running") void ctx.resume();
+    void this.calibrate();
+  }
+
   async play() {
     if (!this.ctx) this.build();
     const ctx = this.ctx!;

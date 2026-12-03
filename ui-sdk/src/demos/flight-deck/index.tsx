@@ -88,6 +88,11 @@ export default function Demo() {
   }, []);
 
   useEffect(() => {
+    window.addEventListener("lab:user-gesture", startAudio);
+    return () => window.removeEventListener("lab:user-gesture", startAudio);
+  }, [startAudio]);
+
+  useEffect(() => {
     if (!host.current) return;
     view.current = createView(host.current, mobile);
     let raf = 0;

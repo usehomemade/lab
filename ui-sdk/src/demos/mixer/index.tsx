@@ -170,6 +170,12 @@ export default function Demo() {
     return () => engine.dispose();
   }, [engine]);
 
+  useEffect(() => {
+    const onGesture = () => engine.unlock();
+    window.addEventListener("lab:user-gesture", onGesture);
+    return () => window.removeEventListener("lab:user-gesture", onGesture);
+  }, [engine]);
+
   const score = useMemo(() => scoreMix(mix), [mix]);
   const est = useMemo(() => masterEstimate(mix), [mix]);
   const levels = useMemo(() => CHANNELS.map((ch) => (audible(mix, ch.id) ? channelLevel(mix, ch) : -60)), [mix]);

@@ -39,7 +39,10 @@ export function AgentPanel({ meta, open, onOpenChange }: { meta: DemoMeta; open:
   const notSetUp = state.configured === false;
   const latest = state.log[0];
   const play = () => {
-    if (!running && goal.trim()) void start(goal.trim());
+    if (running || !goal.trim()) return;
+    // A real click: consoles listen for this to unlock their audio in the same gesture.
+    window.dispatchEvent(new Event("lab:user-gesture"));
+    void start(goal.trim());
   };
 
   const summary = notSetUp

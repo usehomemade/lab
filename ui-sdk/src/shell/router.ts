@@ -16,7 +16,7 @@ function subscribe(listener: () => void) {
 export function navigate(to: string) {
   if (to === window.location.pathname) return;
   window.history.pushState(null, "", to);
-  window.scrollTo(0, 0);
+  document.getElementById("root")?.scrollTo(0, 0);
   for (const listener of listeners) listener();
 }
 

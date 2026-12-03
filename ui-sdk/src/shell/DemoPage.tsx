@@ -1,5 +1,6 @@
 import { Button } from "@ui-sdk/react/button";
 import { type ComponentType, useEffect, useState } from "react";
+import type { demos, DemoModule } from "../demos/registry";
 import type { DemoMeta } from "../lab";
 import { AgentPanel } from "./AgentPanel";
 import { linkClick } from "./router";
@@ -30,6 +31,43 @@ export function DemoPage({ meta, Component }: { meta: DemoMeta; Component: Compo
         <Component />
       </main>
       <AgentPanel meta={meta} open={open} onOpenChange={setOpen} />
+    </div>
+  );
+}
+
+type Card = (typeof demos)[number];
+const loaded = new Map<string, DemoModule>();
+
+/** A console page whose code loads when it opens. */
+export function LazyDemoPage({ card }: { card: Card }) {
+  const [mod, setMod] = useState<DemoModule | undefined>(() => loaded.get(card.id));
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (mod) return;
+    let live = true;
+    card
+      .load()
+      .then((m) => {
+        loaded.set(card.id, m);
+        if (live) setMod(m);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [card, mod]);
+
+  if (mod) return <DemoPage meta={mod.meta} Component={mod.default} />;
+  return (
+    <div className="demo-loading" style={{ "--accent": card.accent } as React.CSSProperties} role="status">
+      <span className="demo-loading-led" aria-hidden="true" />
+      <p>{failed ? `${card.title} could not load. Check your connection and reload the page.` : `Powering up the ${card.title.toLowerCase()}`}</p>
+      {failed && (
+        <Button className="btn btn-quiet" onClick={() => window.location.reload()}>
+          Reload
+        </Button>
+      )}
     </div>
   );
 }

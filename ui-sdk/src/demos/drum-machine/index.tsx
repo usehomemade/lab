@@ -136,6 +136,11 @@ function BassStep({ step, value, onChange }: { step: number; value: number; onCh
 
 export default function Demo() {
   const [engine] = useState(() => new DrumEngine());
+  useEffect(() => {
+    const on = () => engine.unlock();
+    window.addEventListener("lab:user-gesture", on);
+    return () => window.removeEventListener("lab:user-gesture", on);
+  }, [engine]);
   const [patterns, setPatterns] = useState(defaultPatterns);
   const [bank, setBank] = useState<Bank>("A");
   const [playing, setPlaying] = useState(false);

@@ -261,7 +261,7 @@ function flightDeck(accent: THREE.Color): Model {
       gauges[1].set(0.55 + 0.35 * Math.sin(t * 0.45 + 1));
       gauges[2].set(0.4 + 0.25 * Math.sin(t * 1.3 + 2));
       ball.rotation.z = Math.sin(t * 0.5) * 0.35;
-      ball.rotation.x = 1.05 + Math.sin(t * 0.37) * 0.15;
+      ball.rotation.x = -0.73 + Math.sin(t * 0.37) * 0.15;
       lever.position.z = -0.5 + 0.4 * Math.sin(t * 0.4);
       switches.forEach((s, i) => (s.rotation.x = Math.sin(t * 0.8 + i * 2) > 0 ? 0.45 : -0.45));
     },

@@ -1,8 +1,10 @@
 import { Button } from "@ui-sdk/react/button";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { demos } from "../demos/registry";
-import { RackPreview } from "./RackPreview";
 import { linkClick } from "./router";
+
+// three.js loads in its own chunk, shared with the consoles that use it.
+const RackPreview = lazy(() => import("./RackPreview").then((m) => ({ default: m.RackPreview })));
 
 const BARS = 14;
 
@@ -29,7 +31,7 @@ export function Home() {
         <div className="hero-side" aria-hidden="true">
           <span className="grille" />
           <span className="hero-leds">
-            {demos.map(({ meta }, i) => (
+            {demos.map((meta, i) => (
               <span key={meta.id} style={{ "--c": meta.accent, "--i": i } as React.CSSProperties} />
             ))}
           </span>
@@ -38,11 +40,18 @@ export function Home() {
       </header>
 
       <ul className="rack" aria-label="Consoles">
-        {demos.map(({ meta }, index) => (
+        {demos.map((meta, index) => (
           <li key={meta.id} style={{ "--accent": meta.accent } as React.CSSProperties}>
-            <Button className="unit" render={<a href={`/${meta.id}`} onClick={linkClick} />}>
+            <Button
+              className="unit"
+              render={<a href={`/${meta.id}`} onClick={linkClick} />}
+              onPointerEnter={() => void meta.load().catch(() => {})}
+              onFocus={() => void meta.load().catch(() => {})}
+            >
               <span className="unit-face" aria-hidden="true">
-                <RackPreview id={meta.id} accent={meta.accent} />
+                <Suspense fallback={null}>
+                  <RackPreview id={meta.id} accent={meta.accent} />
+                </Suspense>
                 <span className="screw" data-pos="tl" />
                 <span className="screw" data-pos="tr" />
                 <span className="screw" data-pos="bl" />

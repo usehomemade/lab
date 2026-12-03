@@ -39,7 +39,7 @@ export class BeatEngine {
     this.getClock = getClock;
   }
 
-  async start() {
+  private ensure() {
     if (!this.ctx) {
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new Ctx();
@@ -56,9 +56,19 @@ export class BeatEngine {
       this.out = out;
       this.noise = buf;
     }
-    if (this.ctx.state !== "running") {
+  }
+
+  /** Wakes the audio context inside a user gesture without starting the beat. */
+  unlock() {
+    this.ensure();
+    void this.ctx!.resume().catch(() => {});
+  }
+
+  async start() {
+    this.ensure();
+    if (this.ctx!.state !== "running") {
       try {
-        await this.ctx.resume();
+        await this.ctx!.resume();
       } catch {
         /* the browser wants a gesture first */
       }

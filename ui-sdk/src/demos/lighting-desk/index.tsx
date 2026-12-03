@@ -131,7 +131,12 @@ export default function Demo() {
   useEffect(() => {
     const engine = new BeatEngine(() => clockRef.current);
     engineRef.current = engine;
-    return () => engine.dispose();
+    const onGesture = () => engine.unlock();
+    window.addEventListener("lab:user-gesture", onGesture);
+    return () => {
+      window.removeEventListener("lab:user-gesture", onGesture);
+      engine.dispose();
+    };
   }, []);
 
   const setPlay = (on: boolean, source?: string) => {
