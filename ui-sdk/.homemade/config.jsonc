@@ -2,6 +2,9 @@
   "$schema": "https://www.homemade.dev/schemas/latest/config.json",
   // This project's root directory is ui-sdk/ in the usehomemade/lab repo.
   "install": ["npm ci", "npm run build"],
+  // A tiny VM that stays awake, so the public link always answers.
+  "size": "tiny",
+  "sleep_after": "never",
   "env_schema": [
     // Set in the project's env vars. The server reads it; it never reaches the browser.
     "OPENAI_API_KEY",
@@ -13,6 +16,7 @@
       "displayName": "UI SDK lab",
       "healthcheck": { "path": "/api/health" },
       "port": 3000,
+      "share": "public",
       "url": true,
     },
   },
