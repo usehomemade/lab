@@ -2,7 +2,7 @@
   "$schema": "https://www.homemade.dev/schemas/latest/config.json",
   // This project's root directory is ui-sdk/ in the usehomemade/lab repo.
   "install": ["npm ci", "npm run build"],
-  // A tiny VM that stays awake, so the public link always answers.
+  // A tiny VM that stays awake, so the public links always answer.
   "size": "tiny",
   "sleep_after": "never",
   "env_schema": [
@@ -10,12 +10,41 @@
     "OPENAI_API_KEY",
     { "key": "OPENAI_MODEL", "default": "gpt-5.6-terra" },
   ],
+  // One build (dist/) and four servers: each console is its own service with its own public link.
   "services": {
-    "web": {
-      "cmd": "exec node server.mjs",
-      "displayName": "UI SDK lab",
+    "drum-machine": {
+      "cmd": "exec env PORT=3001 DEMO=drum-machine node server.mjs",
+      "displayName": "Drum machine",
       "healthcheck": { "path": "/api/health" },
-      "port": 3000,
+      "order": 1,
+      "port": 3001,
+      "share": "public",
+      "url": true,
+    },
+    "lighting-desk": {
+      "cmd": "exec env PORT=3002 DEMO=lighting-desk node server.mjs",
+      "displayName": "Lighting desk",
+      "healthcheck": { "path": "/api/health" },
+      "order": 2,
+      "port": 3002,
+      "share": "public",
+      "url": true,
+    },
+    "flight-deck": {
+      "cmd": "exec env PORT=3003 DEMO=flight-deck node server.mjs",
+      "displayName": "Flight deck",
+      "healthcheck": { "path": "/api/health" },
+      "order": 3,
+      "port": 3003,
+      "share": "public",
+      "url": true,
+    },
+    "mixer": {
+      "cmd": "exec env PORT=3004 DEMO=mixer node server.mjs",
+      "displayName": "Tape studio mixer",
+      "healthcheck": { "path": "/api/health" },
+      "order": 4,
+      "port": 3004,
       "share": "public",
       "url": true,
     },

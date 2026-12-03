@@ -3,7 +3,7 @@ export type DemoMeta = {
   /** URL segment, for example "drum-machine" */
   id: string;
   title: string;
-  /** One sentence for the home page card */
+  /** One sentence about the console */
   blurb: string;
   /** CSS color used for the demo's card and agent panel */
   accent: string;

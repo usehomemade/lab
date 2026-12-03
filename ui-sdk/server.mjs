@@ -1,7 +1,8 @@
 // The lab's server: serves the built app and runs one model step for the agent.
-// Node 22 built-ins only. PORT (default 3000), OPENAI_API_KEY, OPENAI_MODEL.
+// Node 22 built-ins only. DEMO (required: which console this server shows),
+// PORT (default 3000), OPENAI_API_KEY, OPENAI_MODEL.
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,35 @@ const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "dist");
 const port = Number(process.env.PORT) || 3000;
 const model = process.env.OPENAI_MODEL || "gpt-5.6-terra";
 const maxBody = 1_000_000;
+
+// Each console runs as its own service: DEMO picks the one this server shows at "/".
+// Keep titles and blurbs in step with src/demos/registry.ts and each demo's meta.
+const consoles = {
+  "drum-machine": {
+    title: "Drum machine",
+    blurb: "An 808-style drum machine and bass synth that an AI model programs and plays live.",
+  },
+  "lighting-desk": {
+    title: "Lighting desk",
+    blurb: "A concert lighting console with eight moving heads, four washes and a live 3D stage, played in time to its own beat.",
+  },
+  "flight-deck": {
+    title: "Flight deck",
+    blurb: "Watch an AI fly a small plane down a dusk approach and try to grease the landing.",
+  },
+  mixer: {
+    title: "Tape studio mixer",
+    blurb: "An eight-channel analog desk and tape machine playing a song that starts out badly mixed, for an AI to fix by ear and by meter.",
+  },
+};
+const demo = process.env.DEMO;
+if (!demo || !Object.hasOwn(consoles, demo)) {
+  console.error(
+    `${demo ? `DEMO="${demo}" is not a console.` : "DEMO is not set."} Set DEMO to one of: ${Object.keys(consoles).join(", ")}.`,
+  );
+  process.exit(1);
+}
+const current = consoles[demo];
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -191,7 +221,33 @@ async function agentStep(req, res) {
   }
 }
 
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// index.html with this server's console written in: the client reads the lab-demo meta tag.
+async function servePage(req, res) {
+  const html = await readFile(join(root, "index.html"), "utf8").catch(() => null);
+  if (html === null) {
+    send(res, 500, "Run npm run build first.");
+    return;
+  }
+  const page = html
+    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(current.title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(current.blurb)}$2`)
+    .replace("</head>", `  <meta name="lab-demo" content="${escapeHtml(demo)}" />\n  </head>`);
+  res.writeHead(200, {
+    "content-type": types[".html"],
+    "content-length": Buffer.byteLength(page),
+    "cache-control": "no-cache",
+  });
+  res.end(req.method === "HEAD" ? undefined : page);
+}
+
 async function serveFile(req, res, pathname) {
+  if (pathname === "/" || pathname === "/index.html") {
+    await servePage(req, res);
+    return;
+  }
   let rel;
   try {
     rel = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, "");
@@ -199,24 +255,16 @@ async function serveFile(req, res, pathname) {
     send(res, 400, "Bad path");
     return;
   }
-  let file = join(root, rel);
+  const file = join(root, rel);
   if (file !== root && !file.startsWith(root + sep)) {
     send(res, 404, "Not found");
     return;
   }
-  let info = await stat(file).catch(() => null);
+  // The console lives at "/" only; any path that is not a built file is a 404.
+  const info = await stat(file).catch(() => null);
   if (!info?.isFile()) {
-    // Unknown asset files 404; every other path is an app route.
-    if (extname(rel) && rel.startsWith("assets")) {
-      send(res, 404, "Not found");
-      return;
-    }
-    file = join(root, "index.html");
-    info = await stat(file).catch(() => null);
-    if (!info) {
-      send(res, 500, "Run npm run build first.");
-      return;
-    }
+    send(res, 404, "Not found");
+    return;
   }
   const immutable = file.startsWith(join(root, "assets") + sep);
   res.writeHead(200, {
@@ -235,7 +283,7 @@ createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   try {
     if (url.pathname === "/api/health") {
-      send(res, 200, { ok: true, agent: Boolean(process.env.OPENAI_API_KEY), model });
+      send(res, 200, { ok: true, demo, agent: Boolean(process.env.OPENAI_API_KEY), model });
       return;
     }
     if (url.pathname === "/api/agent/step") {
@@ -260,5 +308,5 @@ createServer(async (req, res) => {
     if (!res.headersSent) send(res, 500, { error: "server_error" });
   }
 }).listen(port, () => {
-  console.log(`UI SDK lab on http://localhost:${port} (model ${model}, agent ${process.env.OPENAI_API_KEY ? "on" : "off"})`);
+  console.log(`${current.title} on http://localhost:${port} (model ${model}, agent ${process.env.OPENAI_API_KEY ? "on" : "off"})`);
 });

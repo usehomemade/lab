@@ -2,7 +2,7 @@ import { Button } from "@ui-sdk/react/button";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Textarea } from "@ui-sdk/react/textarea";
 import { Toggle } from "@ui-sdk/react/toggle";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AGENT_NOT_SET_UP, type RunStatus, useAgentRun } from "../agent/useAgentRun";
 import type { DemoMeta } from "../lab";
 
@@ -38,6 +38,20 @@ export function AgentPanel({ meta, open, onOpenChange }: { meta: DemoMeta; open:
   const running = state.status === "thinking" || state.status === "playing";
   const notSetUp = state.configured === false;
   const latest = state.log[0];
+  const ref = useRef<HTMLElement>(null);
+
+  // Phones: the fork card rests above the lowered sheet, so it needs the sheet's height.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty("--agent-sheet-h", `${el.offsetHeight}px`));
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--agent-sheet-h");
+    };
+  }, []);
   const play = () => {
     if (running || !goal.trim()) return;
     // A real click: consoles listen for this to unlock their audio in the same gesture.
@@ -54,7 +68,7 @@ export function AgentPanel({ meta, open, onOpenChange }: { meta: DemoMeta; open:
       : (latest?.text ?? statusText[state.status]);
 
   return (
-    <aside className="agent" data-agent-hidden data-open={open || undefined} data-status={state.status} aria-label="AI agent">
+    <aside ref={ref} className="agent" data-agent-hidden data-open={open || undefined} data-status={state.status} aria-label="AI agent">
       <div className="agent-head">
         <span className="agent-led" aria-hidden="true" />
         <div className="agent-head-text">
