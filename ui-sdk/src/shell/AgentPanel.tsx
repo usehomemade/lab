@@ -3,7 +3,7 @@ import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Textarea } from "@ui-sdk/react/textarea";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { useEffect, useRef, useState } from "react";
-import { AGENT_NOT_SET_UP, type RunStatus, useAgentRun } from "../agent/useAgentRun";
+import { AGENT_NOT_SET_UP, type RunStatus, type useAgentRun } from "../agent/useAgentRun";
 import type { DemoMeta } from "../lab";
 
 const statusText: Record<RunStatus, string> = {
@@ -32,8 +32,10 @@ function StopIcon() {
   );
 }
 
-export function AgentPanel({ meta, open, onOpenChange }: { meta: DemoMeta; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { state, start, stop, maxSteps } = useAgentRun(meta);
+type Run = ReturnType<typeof useAgentRun>;
+
+export function AgentPanel({ meta, run, open, onOpenChange }: { meta: DemoMeta; run: Run; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { state, start, stop, maxSteps } = run;
   const [goal, setGoal] = useState(meta.agentGoal);
   const running = state.status === "thinking" || state.status === "playing";
   const notSetUp = state.configured === false;
@@ -159,15 +161,18 @@ export function AgentPanel({ meta, open, onOpenChange }: { meta: DemoMeta; open:
           <span className="agent-state">{statusText[state.status]}</span>
         </div>
 
-        <ol className="agent-log" aria-label="Moves, newest first">
-          {state.log.length === 0 && <li className="agent-log-empty">Moves appear here as the agent plays.</li>}
-          {state.log.map((entry) => (
-            <li key={entry.id} data-kind={entry.kind}>
-              <span className="agent-log-turn">{entry.turn}</span>
-              <span className="agent-log-text">{entry.text}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="agent-printer">
+          <span className="agent-printer-slot" aria-hidden="true" />
+          <ol className="agent-log" aria-label="Moves, newest first">
+            {state.log.length === 0 && <li className="agent-log-empty">Moves print here as the agent plays.</li>}
+            {state.log.map((entry) => (
+              <li key={entry.id} data-kind={entry.kind}>
+                <span className="agent-log-turn">{entry.turn}</span>
+                <span className="agent-log-text">{entry.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </aside>
   );

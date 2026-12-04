@@ -2,19 +2,49 @@ import { CHANNELS, type ChannelId, type Mix, audible } from "./model";
 
 const BPM = 112;
 export const STEP = 60 / BPM / 4;
-export const STEPS = 128;
+
+type Chord = { bass: number; notes: number[] };
+const AM: Chord = { bass: 33, notes: [57, 60, 64, 69] };
+const F: Chord = { bass: 29, notes: [53, 57, 60, 65] };
+const C: Chord = { bass: 36, notes: [55, 60, 64, 67] };
+const G: Chord = { bass: 31, notes: [55, 59, 62, 67] };
+
+/**
+ * The song: a real arrangement instead of one 8-bar loop. Verse 2 is the
+ * original loop, so calibration (and the mix score's level model) still
+ * measures exactly what it always did.
+ */
+type Kind = "verse" | "chorus" | "break" | "outro";
+type Section = { kind: Kind; bars: number; lead?: boolean };
+const SONG: Section[] = [
+  { kind: "verse", bars: 8 },
+  { kind: "chorus", bars: 8 },
+  { kind: "verse", bars: 8, lead: true },
+  { kind: "break", bars: 4 },
+  { kind: "chorus", bars: 8 },
+  { kind: "outro", bars: 4 },
+];
+const PROGRESSION: Record<Kind, Chord[]> = {
+  verse: [AM, F, C, G],
+  chorus: [F, G, AM, C],
+  break: [AM, F],
+  outro: [AM, F],
+};
+/** Each bar of the song: its section and the bar the section starts on. */
+const BARS: { sec: Section; start: number }[] = [];
+for (const sec of SONG) {
+  const start = BARS.length;
+  for (let i = 0; i < sec.bars; i++) BARS.push({ sec, start });
+}
+export const STEPS = BARS.length * 16;
 export const LOOP = STEP * STEPS;
+/** Where calibration listens: verse 2, the one section where every stem plays. */
+const CAL_START = BARS.findIndex((b) => b.sec.lead) * 16;
+const CAL_STEPS = 128;
 
 const mtof = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 
 type Ctx = BaseAudioContext;
-
-const CHORDS = [
-  { bass: 33, notes: [57, 60, 64, 69] },
-  { bass: 29, notes: [53, 57, 60, 65] },
-  { bass: 36, notes: [55, 60, 64, 67] },
-  { bass: 31, notes: [55, 59, 62, 67] },
-];
 
 const BASS_STEPS: [number, number, number][] = [
   [0, 0, 3], [3, 0, 2], [6, 12, 1], [8, 0, 2], [10, 0, 1], [11, 7, 2], [14, 12, 2],
@@ -25,6 +55,16 @@ const LEAD: [number, number, number][] = [
   [80, 77, 2], [82, 76, 2], [84, 72, 4], [90, 74, 2], [92, 72, 4],
   [96, 72, 2], [98, 74, 2], [100, 76, 4], [106, 79, 2], [108, 81, 2], [110, 84, 2],
   [112, 83, 4], [118, 79, 2], [120, 81, 6], [126, 79, 2],
+];
+
+const BASS_CHORUS: [number, number, number][] = [
+  [0, 0, 2], [2, 12, 1], [4, 0, 2], [6, 12, 1], [8, 0, 2], [10, 12, 1], [12, 7, 2], [14, 12, 2],
+];
+
+/** The chorus lead answers the vocal in the gaps between its lines. */
+const LEAD_CHORUS: [number, number, number][] = [
+  [12, 77, 2], [14, 81, 2], [28, 77, 4], [44, 79, 2], [46, 83, 2], [60, 79, 4],
+  [76, 76, 2], [78, 81, 2], [92, 76, 4], [108, 79, 2], [110, 84, 2], [124, 79, 4],
 ];
 
 type Vowel = [number, number, number];
@@ -44,6 +84,15 @@ const VOCAL: [number, number, number, string, string][] = [
   [96, 67, 6, "a", "e"], [104, 64, 4, "e", "a"], [108, 67, 4, "a", "o"],
   [112, 62, 8, "o", "a"], [120, 71, 8, "a", "u"],
 ];
+
+const VOCAL_CHORUS: [number, number, number, string, string][] = [
+  [0, 72, 12, "a", "o"], [16, 69, 10, "o", "a"], [32, 74, 12, "a", "e"], [48, 71, 10, "e", "a"],
+  [64, 72, 12, "a", "o"], [80, 76, 10, "o", "a"], [96, 79, 14, "a", "e"], [112, 76, 12, "e", "u"],
+];
+const VOCAL_BREAK: [number, number, number, string, string][] = [
+  [0, 76, 14, "a", "o"], [16, 72, 12, "o", "a"], [32, 77, 14, "a", "e"], [48, 72, 14, "e", "u"],
+];
+const VOCAL_OUTRO: [number, number, number, string, string][] = [[0, 64, 28, "a", "o"]];
 
 const noiseCache = new WeakMap<Ctx, AudioBuffer>();
 function noise(ctx: Ctx) {
@@ -116,8 +165,8 @@ function hat(ctx: Ctx, out: AudioNode, t: number, v: number, open: boolean) {
   hp.frequency.value = 7000;
   const pk = ctx.createBiquadFilter();
   pk.type = "peaking";
-  pk.frequency.value = 10000;
-  pk.gain.value = 6;
+  pk.frequency.value = 9000;
+  pk.gain.value = 2;
   const g = env(ctx, t, 0.5 * v, 0.001, dur);
   n.connect(hp).connect(pk).connect(g).connect(out);
 }
@@ -270,39 +319,73 @@ function riser(ctx: Ctx, out: AudioNode, t: number, dur: number, up: boolean) {
   n.connect(bp).connect(g).connect(out);
 }
 
-/** Schedules what one stem plays on one 16th step. */
+/** Schedules what one stem plays on one 16th step of the song. */
 function play(ctx: Ctx, id: ChannelId, out: AudioNode, step: number, t: number) {
-  const bar = Math.floor(step / 16);
+  const bar = Math.floor(step / 16) % BARS.length;
+  const { sec, start } = BARS[bar];
+  const b = bar - start;
   const s = step % 16;
-  const chord = CHORDS[Math.floor(bar / 2) % 4];
+  const p = b * 16 + s;
+  const prog = PROGRESSION[sec.kind];
+  const chord = prog[Math.floor(b / 2) % prog.length];
+  const last = b === sec.bars - 1;
   switch (id) {
     case "kick":
-      if (s % 4 === 0 || (s === 14 && bar % 2 === 1)) kick(ctx, out, t, s === 14 ? 0.7 : 1);
+      if (sec.kind === "break") break;
+      if (s % 4 === 0 || (s === 14 && b % 2 === 1)) kick(ctx, out, t, s === 14 ? 0.7 : 1);
       break;
     case "snare":
+      if (sec.kind === "break") {
+        // A roll that builds into the last chorus
+        if (last && (s % 2 === 0 || s >= 8)) snare(ctx, out, t, 0.25 + 0.55 * (s / 15));
+        else if (b === sec.bars - 2 && s % 4 === 0) snare(ctx, out, t, 0.3);
+        break;
+      }
       if (s === 4 || s === 12) snare(ctx, out, t);
-      if (bar === 7 && (s === 13 || s === 15)) snare(ctx, out, t, 0.45);
+      if (last && sec.kind !== "outro" && (s === 13 || s === 15)) snare(ctx, out, t, 0.45);
       break;
     case "hats":
+      if (sec.kind === "break" && !last) break;
+      if (sec.kind === "outro" && b >= 2) {
+        if (s % 4 === 2) hat(ctx, out, t, 0.6, false);
+        break;
+      }
       if (s % 4 === 2) hat(ctx, out, t, 0.8, true);
       else hat(ctx, out, t, s % 2 === 0 ? 0.9 : 0.4, false);
       break;
-    case "bass":
-      for (const [at, off, len] of BASS_STEPS) if (at === s) bass(ctx, out, t, chord.bass + off, len * STEP);
+    case "bass": {
+      if (sec.kind === "break") break;
+      const pattern = sec.kind === "chorus" ? BASS_CHORUS : BASS_STEPS;
+      for (const [at, off, len] of pattern) if (at === s) bass(ctx, out, t, chord.bass + off, len * STEP);
       break;
+    }
     case "keys":
-      if (step % 32 === 0) pad(ctx, out, t, chord.notes, 32 * STEP);
+      if (p % 32 === 0) pad(ctx, out, t, chord.notes, 32 * STEP);
       break;
-    case "lead":
-      for (const [at, n, len] of LEAD) if (at === step) lead(ctx, out, t, n, len * STEP);
+    case "lead": {
+      const line = sec.kind === "chorus" ? LEAD_CHORUS : sec.kind === "verse" && sec.lead ? LEAD : null;
+      if (line) for (const [at, n, len] of line) if (at === p) lead(ctx, out, t, n, len * STEP);
       break;
-    case "vocal":
-      for (const [at, n, len, a, b] of VOCAL) if (at === step) vocal(ctx, out, t, n, len * STEP, a, b);
+    }
+    case "vocal": {
+      const line = { verse: VOCAL, chorus: VOCAL_CHORUS, break: VOCAL_BREAK, outro: VOCAL_OUTRO }[sec.kind];
+      for (const [at, n, len, a, z] of line) if (at === p) vocal(ctx, out, t, n, len * STEP, a, z);
       break;
+    }
     case "sweep":
-      if (step === 96) riser(ctx, out, t, 32 * STEP, true);
-      if (step === 0) riser(ctx, out, t, 16 * STEP, false);
-      if (step === 48) riser(ctx, out, t, 16 * STEP, true);
+      if (sec.kind === "verse") {
+        if (p === 96) riser(ctx, out, t, 32 * STEP, true);
+        if (p === 0) riser(ctx, out, t, 16 * STEP, false);
+        if (p === 48) riser(ctx, out, t, 16 * STEP, true);
+      } else if (sec.kind === "chorus") {
+        if (p === 0) riser(ctx, out, t, 16 * STEP, false);
+        if (p === 96) riser(ctx, out, t, 32 * STEP, true);
+      } else if (sec.kind === "break") {
+        if (p === 0) riser(ctx, out, t, 64 * STEP, true);
+      } else {
+        if (p === 0) riser(ctx, out, t, 16 * STEP, false);
+        if (p === 32) riser(ctx, out, t, 32 * STEP, true);
+      }
       break;
   }
 }
@@ -321,7 +404,8 @@ function impulse(ctx: Ctx, seconds: number) {
 }
 
 function satCurve(drive: number) {
-  const k = 1 + (drive / 100) * 14;
+  // Even fully driven this is tape warmth and crunch, not fizz
+  const k = 1 + (drive / 100) * 4.5;
   const n = 2048;
   const c = new Float32Array(n);
   const norm = Math.tanh(k);
@@ -388,8 +472,8 @@ export class MixerEngine {
       const rate = 22050;
       const results = await Promise.all(
         CHANNELS.map(async (ch) => {
-          const off = new OfflineAudioContext(1, Math.ceil(rate * LOOP), rate);
-          for (let i = 0; i < STEPS; i++) play(off, ch.id, off.destination, i, i * STEP);
+          const off = new OfflineAudioContext(1, Math.ceil(rate * STEP * CAL_STEPS), rate);
+          for (let i = 0; i < CAL_STEPS; i++) play(off, ch.id, off.destination, CAL_START + i, i * STEP);
           const buf = await off.startRendering();
           const d = buf.getChannelData(0);
           let sum = 0;
@@ -404,7 +488,8 @@ export class MixerEngine {
   }
 
   private build() {
-    const ctx = new AudioContext({ latencyHint: "interactive" });
+    // "balanced" buys a bigger output buffer: no crackles when the page is busy
+    const ctx = new AudioContext({ latencyHint: "balanced" });
     this.ctx = ctx;
     const bus = ctx.createGain();
     const pre = ctx.createGain();
@@ -420,8 +505,17 @@ export class MixerEngine {
     reverb.buffer = impulse(ctx, 2.6);
     const ret = ctx.createGain();
     reverb.connect(ret).connect(bus);
+    // A brickwall after the master fader: a bad mix can sound bad, never clip
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.15;
+    const out = ctx.createGain();
+    out.gain.value = 0.9;
     bus.connect(pre).connect(shaper).connect(post).connect(comp).connect(fader);
-    fader.connect(ctx.destination);
+    fader.connect(limiter).connect(out).connect(ctx.destination);
     const split = ctx.createChannelSplitter(2);
     fader.connect(split);
     const left = ctx.createAnalyser();
@@ -534,7 +628,8 @@ export class MixerEngine {
   private tick() {
     const ctx = this.ctx;
     if (!ctx || !this.playing) return;
-    while (this.nextTime < ctx.currentTime + 0.15) {
+    // Plan 300 ms ahead so a busy main thread (3D deck, meters) never drops a note
+    while (this.nextTime < ctx.currentTime + 0.3) {
       for (const ch of CHANNELS) {
         const v = this.voices.get(ch.id);
         if (v) play(ctx, ch.id, v, this.step, this.nextTime);

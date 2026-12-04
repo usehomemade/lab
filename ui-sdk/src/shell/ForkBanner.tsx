@@ -1,9 +1,9 @@
 import { FORK_URL } from "../fork";
 
 // "Fork on Homemade": a small card that floats in the bottom right corner of
-// every console. On desktop it sits in the agent panel's footer (the panel keeps
-// that space free); on phones it rests above the lowered agent sheet and hides
-// while the sheet is open. The console's stage is padded so it never covers a control.
+// every console and never hides. On desktop it sits in the agent panel's footer
+// (or in the corner when the panel is collapsed); on phones it rests above the
+// agent sheet, raised or lowered. The stage is padded so it never covers a control.
 export function ForkBanner() {
   return (
     <a className="fork" href={FORK_URL} target="_blank" rel="noopener" data-agent-hidden aria-label="Fork on Homemade: run your own copy">

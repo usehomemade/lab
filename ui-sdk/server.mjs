@@ -31,6 +31,10 @@ const consoles = {
     title: "Tape studio mixer",
     blurb: "An eight-channel analog desk and tape machine playing a song that starts out badly mixed, for an AI to fix by ear and by meter.",
   },
+  "drum-machine-3d": {
+    title: "Drum machine 3D",
+    blurb: "The HM-16 drum machine as a 3D model on a DJ table: orbit it, zoom in, and watch an AI program and play it live.",
+  },
 };
 const demo = process.env.DEMO;
 if (!demo || !Object.hasOwn(consoles, demo)) {
@@ -224,6 +228,36 @@ async function agentStep(req, res) {
 const escapeHtml = (text) =>
   String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+/**
+ * Preload tags for this server's console: its chunk, the chunks it imports and its
+ * CSS, read from Vite's build manifest. The console's code then downloads alongside
+ * the page instead of after it, so there is no loading screen.
+ */
+async function preloadTags(html) {
+  const raw = await readFile(join(root, ".vite", "manifest.json"), "utf8").catch(() => null);
+  if (!raw) return "";
+  const manifest = JSON.parse(raw);
+  const entry = `src/demos/${demo}/index.tsx`;
+  const js = new Set();
+  const css = new Set();
+  const walk = (key) => {
+    const chunk = manifest[key];
+    if (!chunk || js.has(chunk.file)) return;
+    js.add(chunk.file);
+    for (const file of chunk.css ?? []) css.add(file);
+    for (const dep of chunk.imports ?? []) walk(dep);
+  };
+  walk(entry);
+  // Skip what index.html already loads (the shell's own chunk and stylesheet)
+  for (const file of [...js, ...css]) if (html.includes(`/${file}`)) (js.delete(file), css.delete(file));
+  return [
+    ...[...css].map((file) => `<link rel="stylesheet" href="/${escapeHtml(file)}" />`),
+    ...[...js].map((file) => `<link rel="modulepreload" href="/${escapeHtml(file)}" />`),
+  ]
+    .map((tag) => `  ${tag}\n`)
+    .join("");
+}
+
 // index.html with this server's console written in: the client reads the lab-demo meta tag.
 async function servePage(req, res) {
   const html = await readFile(join(root, "index.html"), "utf8").catch(() => null);
@@ -234,7 +268,7 @@ async function servePage(req, res) {
   const page = html
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(current.title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(current.blurb)}$2`)
-    .replace("</head>", `  <meta name="lab-demo" content="${escapeHtml(demo)}" />\n  </head>`);
+    .replace("</head>", `  <meta name="lab-demo" content="${escapeHtml(demo)}" />\n${await preloadTags(html)}  </head>`);
   res.writeHead(200, {
     "content-type": types[".html"],
     "content-length": Buffer.byteLength(page),
@@ -283,7 +317,7 @@ createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   try {
     if (url.pathname === "/api/health") {
-      send(res, 200, { ok: true, demo, agent: Boolean(process.env.OPENAI_API_KEY), model });
+      send(res, 200, { ok: true, demo, agent: Boolean(process.env.OPENAI_API_KEY), model, uptime: Math.round(process.uptime()) });
       return;
     }
     if (url.pathname === "/api/agent/step") {

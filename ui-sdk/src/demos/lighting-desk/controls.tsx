@@ -136,9 +136,7 @@ export function Fader({ label, value, tone = "white", touch, meterRef, onChange,
         <SliderControl className={s.faderControl}>
           <div className={s.faderScale} aria-hidden="true">
             {SCALE.map((n) => (
-              <span key={n} data-major={n % 50 === 0 ? "" : undefined}>
-                {n % 50 === 0 ? n / 10 : ""}
-              </span>
+              <span key={n} data-major={n % 50 === 0 ? "" : undefined} data-label={n % 20 === 0 ? n / 10 : undefined} />
             ))}
           </div>
           <SliderTrack className={s.faderTrack}>

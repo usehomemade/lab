@@ -3,14 +3,33 @@
 .root {
   --ld-led: var(--demo-accent, #ffae3d);
   --ld-agent: var(--demo-accent, #ffae3d);
-  --ld-ink: #9ba1ab;
-  --ld-ink-dim: #6a6f78;
-  --ld-panel: #1c1d21;
+  /* Warm silkscreen on warm graphite */
+  --ld-ink: #c9c1b4;
+  --ld-ink-dim: #8e877c;
+  --ld-panel: #2a2724;
+  --ld-recess: #12100f;
+  /* A keycap: a graphite cap standing on a short black skirt */
+  --ld-cap: linear-gradient(180deg, #48443f, #35322e 55%, #2d2a27);
+  --ld-cap-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 #181614,
+    0 4px 0 #070605,
+    0 7px 9px -2px rgba(0, 0, 0, 0.55);
+  --ld-cap-down:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 1px 0 #181614,
+    0 1px 0 #070605,
+    0 2px 3px rgba(0, 0, 0, 0.5);
   --ld-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ld-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
   container-type: inline-size;
   width: 100%;
-  color: #e7e9ee;
+  /* On very wide screens the desk grows, but stops before controls get silly. */
+  max-width: 2200px;
+  margin-inline: auto;
+  color: #efe9df;
   font-family: var(--ld-sans);
   -webkit-font-smoothing: antialiased;
   user-select: none;
@@ -27,18 +46,42 @@
 
 .chassis {
   position: relative;
-  padding: 22px 22px 34px;
-  border-radius: 28px;
+  padding: 22px 22px 74px;
+  border-radius: 26px;
   background:
-    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 2px, rgba(0, 0, 0, 0.03) 2px 3px),
-    linear-gradient(180deg, #1b1c20 0%, #141518 55%, #111215 100%);
+    radial-gradient(120% 50% at 50% 0%, rgba(255, 236, 214, 0.07), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 2px, rgba(0, 0, 0, 0.03) 2px 3px),
+    linear-gradient(180deg, #2c2926 0%, #24211f 55%, #1e1c1a 100%);
   box-shadow:
-    0 40px 80px -30px rgba(0, 0, 0, 0.9),
-    0 12px 24px -12px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.8),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 0 0 1px #0a0908,
+    0 3px 0 #0f0d0c,
+    0 26px 40px -16px rgba(0, 0, 0, 0.85),
+    0 60px 90px -40px rgba(0, 0, 0, 0.7);
+}
+
+/* A padded leatherette armrest along the front edge, stitched top and bottom. */
+.chassis::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  height: 30px;
+  border-radius: 15px;
+  background:
+    repeating-linear-gradient(90deg, rgba(220, 205, 185, 0.22) 0 5px, transparent 5px 9px) 0 6px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(220, 205, 185, 0.14) 0 5px, transparent 5px 9px) 0 calc(100% - 6px) / 100% 1px no-repeat,
+    radial-gradient(130% 80% at 50% 20%, rgba(255, 255, 255, 0.09), transparent 60%),
+    linear-gradient(180deg, #2a2725, #171514 55%, #0e0d0c);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.7),
+    0 0 0 1px #070605,
+    0 4px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
 }
 
 .screw {
@@ -46,7 +89,7 @@
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9a9ea6, #4b4e55 45%, #1f2024 80%);
+  background: radial-gradient(circle at 35% 30%, #d6d2cb, #7b766f 45%, #36322e 80%);
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(0, 0, 0, 0.35);
 }
 .screw::after {
@@ -54,26 +97,27 @@
   position: absolute;
   inset: 4.5px 1.5px;
   border-radius: 1px;
-  background: #15161a;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18);
+  background: #1a1715;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
   transform: rotate(var(--r, 38deg));
 }
 .screw[data-pos="tl"] { top: 9px; left: 9px; }
 .screw[data-pos="tr"] { top: 9px; right: 9px; --r: -24deg; }
-.screw[data-pos="bl"] { bottom: 9px; left: 9px; --r: 72deg; }
-.screw[data-pos="br"] { bottom: 9px; right: 9px; --r: 12deg; }
+.screw[data-pos="bl"] { bottom: 50px; left: 9px; --r: 72deg; }
+.screw[data-pos="br"] { bottom: 50px; right: 9px; --r: 12deg; }
 
 /* ---------- Stage bay ---------- */
 
 .bay {
   position: relative;
-  padding: 7px;
+  padding: 9px;
   border-radius: 16px;
-  background: linear-gradient(180deg, #050506, #0b0b0d);
+  background: linear-gradient(180deg, #0a0908, #151311);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.9),
-    0 1px 0 rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(0, 0, 0, 0.6);
+    inset 0 3px 8px rgba(0, 0, 0, 0.95),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.1),
+    0 -1px 0 rgba(0, 0, 0, 0.5);
 }
 .bay::before {
   /* light spilling out of the screen onto the metal below */
@@ -91,7 +135,7 @@
 
 .bayGlass {
   position: relative;
-  height: clamp(250px, 31cqw, 440px);
+  height: clamp(250px, 31cqw, 560px);
   border-radius: 10px;
   overflow: hidden;
   background: #030305;
@@ -191,7 +235,7 @@
   }
 }
 @container (max-width: 720px) {
-  .chassis { padding: 12px 10px 30px; border-radius: 20px; }
+  .chassis { padding: 14px 10px 66px; border-radius: 20px; }
   .bay { padding: 5px; border-radius: 12px; }
   .bayGlass { height: 62cqw; border-radius: 8px; }
   .deck {
@@ -206,55 +250,76 @@
 .module {
   position: relative;
   min-width: 0;
-  padding: 30px 16px 16px;
-  border-radius: 16px;
+  padding: 44px 18px 18px;
+  border-radius: 14px;
   background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #202125 0%, #1a1b1f 100%);
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 240, 220, 0.05), transparent 70%),
+    linear-gradient(180deg, #34312d 0%, #2b2825 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
-    0 1px 0 rgba(255, 255, 255, 0.04),
-    0 8px 18px -10px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 0 0 1px #0d0b0a,
+    0 2px 0 rgba(0, 0, 0, 0.5),
+    0 10px 18px -10px rgba(0, 0, 0, 0.85);
 }
-.module::before,
-.module::after {
-  /* tiny hex screws on each panel */
+/* Four slotted screws, one in each corner */
+.module::before {
   content: "";
   position: absolute;
-  top: 9px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #6f737b, #2a2c31 70%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+  inset: 9px;
+  pointer-events: none;
+  --head: radial-gradient(circle at 38% 32%, #d9d4cc 0, #8a847b 40%, #3a3632 72%, transparent 76%);
+  --slot-a: linear-gradient(40deg, transparent 43%, #1b1816 43% 57%, transparent 57%);
+  --slot-b: linear-gradient(-25deg, transparent 43%, #1b1816 43% 57%, transparent 57%);
+  background:
+    var(--slot-a) top left / 9px 9px no-repeat,
+    var(--slot-b) top right / 9px 9px no-repeat,
+    var(--slot-b) bottom left / 9px 9px no-repeat,
+    var(--slot-a) bottom right / 9px 9px no-repeat,
+    var(--head) top left / 9px 9px no-repeat,
+    var(--head) top right / 9px 9px no-repeat,
+    var(--head) bottom left / 9px 9px no-repeat,
+    var(--head) bottom right / 9px 9px no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7));
 }
-.module::before { left: 9px; }
-.module::after { right: 9px; }
 
+/* The section name on an engraved aluminium plate, riveted to the panel */
 .moduleTitle {
   position: absolute;
-  top: 9px;
+  top: 11px;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font: 600 9.5px/1 var(--ld-sans);
-  letter-spacing: 0.24em;
+  gap: 9px;
+  padding: 5px 9px 4px;
+  border-radius: 3px;
+  font: 750 10px/1 var(--ld-sans);
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--ld-ink);
+  color: #2c2e31;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
   white-space: nowrap;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0 1px, rgba(0, 0, 0, 0.03) 1px 2px),
+    linear-gradient(180deg, #ecebe8, #cfcfcd 55%, #b3b3b2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 2px 3px rgba(0, 0, 0, 0.5);
 }
 .moduleTitle::before,
 .moduleTitle::after {
   content: "";
-  width: 22px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #4c5058);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffffff, #9c9da0 60%, #6a6b6e);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.8);
 }
-.moduleTitle::after { transform: scaleX(-1); }
 
 /* ---------- Knobs ---------- */
 
@@ -267,6 +332,8 @@
   min-width: 0;
 }
 .knobWrap[data-size="lg"] { --k: 104px; }
+/* The big knob's scale ring overhangs it; keep that inside the panel. */
+.knobWrap[data-size="lg"] { padding-inline: calc(var(--k) * 0.17); }
 .knobWrap[data-size="sm"] { --k: 44px; }
 
 .knob {
@@ -281,7 +348,7 @@
 }
 .knob[data-dragging] { cursor: grabbing; }
 .knob:focus-visible .knobKnurl {
-  box-shadow: 0 0 0 2px #0b0b0d, 0 0 0 4px var(--ld-led), 0 8px 14px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 2px #12100f, 0 0 0 4px var(--ld-led), 0 8px 14px rgba(0, 0, 0, 0.6);
 }
 
 .knobScale {
@@ -292,9 +359,9 @@
   overflow: visible;
   pointer-events: none;
 }
-.tick { stroke: #4a4e56; stroke-width: 0.9; }
-.tickMajor { stroke: #8a8f98; stroke-width: 1.2; }
-.arcBase { fill: none; stroke: #0b0c0e; stroke-width: 2.6; stroke-linecap: round; }
+.tick { stroke: #6a635b; stroke-width: 0.9; }
+.tickMajor { stroke: #b4ac9f; stroke-width: 1.3; }
+.arcBase { fill: none; stroke: #100e0d; stroke-width: 2.6; stroke-linecap: round; }
 .arcValue {
   fill: none;
   stroke: var(--ring);
@@ -335,7 +402,7 @@
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.16), transparent 55%),
-    repeating-conic-gradient(from 0deg, #2c2e33 0deg 2.4deg, #0f1012 2.4deg 4.8deg);
+    repeating-conic-gradient(from 0deg, #35322f 0deg 2.4deg, #121110 2.4deg 4.8deg);
   box-shadow:
     0 8px 14px rgba(0, 0, 0, 0.55),
     0 2px 3px rgba(0, 0, 0, 0.8),
@@ -386,7 +453,7 @@
 
 .knobLabel {
   margin-top: calc(var(--k) * 0.1);
-  font: 600 9.5px/1 var(--ld-sans);
+  font: 700 10px/1 var(--ld-sans);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ld-ink);
@@ -414,8 +481,8 @@
   width: 100%;
   padding: 3px;
   border-radius: 10px;
-  background: #0b0c0e;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: var(--ld-recess);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .segIndicator {
   position: absolute;
@@ -425,8 +492,8 @@
   width: var(--segmented-control-indicator-width);
   height: var(--segmented-control-indicator-height);
   border-radius: 7px;
-  background: linear-gradient(180deg, #3a3c42, #27292d);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 -2px 0 var(--ld-led);
+  background: var(--ld-cap);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.17), 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 -2px 0 var(--ld-led);
   transition: left 220ms cubic-bezier(0.2, 0.8, 0.2, 1), width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .segIndicator:not([data-visible]) { opacity: 0; }
@@ -438,14 +505,14 @@
   border-radius: 7px;
   background: transparent;
   color: var(--ld-ink-dim);
-  font: 600 10px/1 var(--ld-sans);
+  font: 700 10px/1 var(--ld-sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
   transition: color 160ms;
 }
 .segItem[data-checked],
-.segItem[aria-checked="true"] { color: #f3f4f6; }
+.segItem[aria-checked="true"] { color: #fbf6ee; }
 .segItem:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 1px; }
 
 .colorBlock {
@@ -470,12 +537,12 @@
   padding: 7px 2px 6px;
   border: 0;
   border-radius: 7px;
-  background: linear-gradient(180deg, #2a2c31, #1d1e22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #0a0a0c, 0 3px 5px rgba(0, 0, 0, 0.5);
+  background: var(--ld-cap);
+  box-shadow: var(--ld-cap-shadow);
   cursor: pointer;
-  transition: transform 80ms, box-shadow 80ms;
+  transition: transform 70ms, box-shadow 70ms;
 }
-.swatch:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 #0a0a0c, 0 1px 2px rgba(0, 0, 0, 0.5); }
+.swatch:active { transform: translateY(3px); box-shadow: var(--ld-cap-down); }
 .swatch:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 2px; }
 .swatchLed {
   width: 70%;
@@ -485,7 +552,7 @@
   box-shadow: 0 0 6px var(--sw), 0 0 12px color-mix(in srgb, var(--sw) 50%, transparent);
 }
 .swatchText {
-  font: 600 8.5px/1 var(--ld-sans);
+  font: 700 8.5px/1 var(--ld-sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ld-ink);
@@ -510,35 +577,47 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
-  padding: 8px 2px 10px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.05));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+  padding: 4px 2px 10px;
 }
-
+/* A strip of white console tape, numbered in marker */
 .scribble {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 4px;
-  width: 100%;
-  padding: 5px 0 4px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #0c1110, #070908);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.05);
-  border-top: 2px solid var(--ld-spot);
-  font: 600 11px/1 var(--ld-mono);
-  color: #d9fbe9;
-  text-shadow: 0 0 6px rgba(150, 255, 200, 0.35);
+  gap: 5px;
+  width: calc(100% - 6px);
+  max-width: 96px;
+  padding: 6px 0 5px;
+  font: 800 16px/1 "Marker Felt", "Segoe Print", "Bradley Hand", var(--ld-sans);
+  color: #1c2a7a;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 40%),
+    linear-gradient(180deg, #f8f5ec, #e9e3d3);
+  transform: rotate(var(--tilt, -1deg));
+  clip-path: polygon(0 6%, 4% 0, 30% 4%, 62% 0, 96% 3%, 100% 0, 99% 50%, 100% 100%, 70% 96%, 33% 100%, 3% 97%, 0 100%, 1% 50%);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
+.channel:nth-child(2n) .scribble { --tilt: 0.8deg; }
+.channel:nth-child(3n) .scribble { --tilt: -0.4deg; }
+.channel:nth-child(5n) .scribble { --tilt: 1.3deg; }
 .scribble em {
-  font-style: normal;
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #8fb9a4;
+  font: italic 600 9px/1 var(--ld-sans);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: #6b6459;
+}
+/* A colour dot sticker showing what the spots are set to */
+.scribble::after {
+  content: "";
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ld-spot);
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.3);
 }
 
 .fader {
@@ -558,7 +637,8 @@
   left: calc(50% + 21px);
   width: 4px;
   border-radius: 2px;
-  background: repeating-linear-gradient(0deg, #1b1d20 0 5px, transparent 5px 7px);
+  background: repeating-linear-gradient(0deg, #1f2a1f 0 5px, transparent 5px 7px);
+  box-shadow: 0 0 0 2px var(--ld-recess);
 }
 .ledMeter i {
   position: absolute;
@@ -604,72 +684,91 @@
 .faderScale span {
   position: relative;
   height: 1px;
-  background: linear-gradient(90deg, #4d5159 0 7px, transparent 7px calc(100% - 7px), #4d5159 calc(100% - 7px));
-  font: 500 7.5px/1 var(--ld-mono);
-  color: var(--ld-ink-dim);
+  background: linear-gradient(90deg, #8a8278 0 6px, transparent 6px calc(100% - 6px), #8a8278 calc(100% - 6px));
 }
 .faderScale span[data-major] {
-  background: linear-gradient(90deg, #7d828b 0 10px, transparent 10px calc(100% - 10px), #7d828b calc(100% - 10px));
+  background: linear-gradient(90deg, #d5cdc0 0 10px, transparent 10px calc(100% - 10px), #d5cdc0 calc(100% - 10px));
 }
+/* Printed legend to the left of the slot */
+.faderScale span[data-label]::before {
+  content: attr(data-label);
+  position: absolute;
+  right: calc(100% + 4px);
+  top: -5px;
+  font: 700 9.5px/1 var(--ld-mono);
+  color: var(--ld-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+.faderScale span[data-major]::before { color: var(--ld-ink); }
+/* The slot cut into the panel */
 .faderTrack {
   position: relative;
-  width: 6px;
+  width: 8px;
   height: 100%;
-  border-radius: 3px;
-  background: #030304;
-  box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.07);
+  border-radius: 4px;
+  background: linear-gradient(90deg, #000, #161412 50%, #000);
+  box-shadow:
+    inset 0 3px 5px #000,
+    inset 0 -1px 2px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.12),
+    0 -1px 0 rgba(0, 0, 0, 0.6);
 }
+/* A dim tell-tale line inside the slot; the light comes from the cap and LEDs. */
 .faderFill {
   position: absolute;
-  left: 1px;
-  right: 1px;
-  bottom: 0;
-  border-radius: 2px;
-  background: linear-gradient(0deg, color-mix(in srgb, var(--tone) 30%, transparent), var(--tone));
-  box-shadow: 0 0 8px var(--tone);
-  opacity: 0.85;
+  left: 3px;
+  right: 3px;
+  bottom: 2px;
+  border-radius: 1px;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--tone) 25%, transparent), color-mix(in srgb, var(--tone) 70%, transparent));
+  opacity: 0.6;
 }
-.fader { --tone: #e8ecf2; }
+.fader { --tone: #f1ece2; }
 .fader[data-tone="red"] { --tone: #ff4a42; }
 .fader[data-tone="amber"] { --tone: #ffae3d; }
 .fader[data-tone="blue"] { --tone: #59a8ff; }
 
+/* A moulded fader cap: ridged grips above and below a printed centre line */
 .faderCap {
+  --ridges: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0 1px, rgba(0, 0, 0, 0.4) 1px 2px, transparent 2px 4px);
   position: absolute;
   left: 50%;
   translate: -50% 0;
-  width: 36px;
+  width: 38px;
   height: 52px;
-  border-radius: 5px;
+  border-radius: 5px 5px 6px 6px;
   background:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0 1px, rgba(0, 0, 0, 0.25) 1px 2px, transparent 2px 4px),
-    linear-gradient(180deg, #46484e 0%, #2a2c30 40%, #1c1d20 50%, #2a2c30 60%, #18191b 100%);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.4), transparent 16% 84%, rgba(0, 0, 0, 0.45)),
+    var(--ridges) 0 4px / 100% 15px no-repeat,
+    var(--ridges) 0 calc(100% - 4px) / 100% 15px no-repeat,
+    linear-gradient(180deg, #67625c 0%, #46423d 12%, #34302d 40%, #26231f 50%, #34302d 60%, #2a2724 88%, #1a1816 100%);
   box-shadow:
-    0 12px 16px -4px rgba(0, 0, 0, 0.85),
-    0 3px 4px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.7),
-    inset 1px 0 0 rgba(255, 255, 255, 0.06),
-    inset -1px 0 0 rgba(0, 0, 0, 0.4);
+    0 14px 16px -6px rgba(0, 0, 0, 0.85),
+    0 4px 5px rgba(0, 0, 0, 0.75),
+    0 0 0 1px #0a0908,
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6);
   cursor: grab;
 }
 .fader[data-tone="red"] .faderCap {
   background:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0 1px, rgba(0, 0, 0, 0.22) 1px 2px, transparent 2px 4px),
-    linear-gradient(180deg, #d8433c 0%, #9e2621 40%, #741a16 50%, #9e2621 60%, #5d1411 100%);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 16% 84%, rgba(0, 0, 0, 0.4)),
+    var(--ridges) 0 4px / 100% 15px no-repeat,
+    var(--ridges) 0 calc(100% - 4px) / 100% 15px no-repeat,
+    linear-gradient(180deg, #e8574f 0%, #c0322b 12%, #9b241f 40%, #7a1b17 50%, #9b241f 60%, #7c1c18 88%, #561210 100%);
 }
 .capGrip {
   position: absolute;
-  left: 3px;
-  right: 3px;
+  left: 2px;
+  right: 2px;
   top: 50%;
   height: 3px;
   margin-top: -1.5px;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--tone);
-  box-shadow: 0 0 6px var(--tone);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--tone) 70%, transparent);
 }
-.fader[data-tone="red"] .capGrip { background: #fff2ef; box-shadow: 0 0 6px #fff; }
+.fader[data-tone="red"] .capGrip { background: #fff4ef; box-shadow: 0 0 4px rgba(255, 255, 255, 0.7); }
 .faderCap:has(:focus-visible) { outline: 2px solid var(--ld-led); outline-offset: 3px; }
 
 .flashKey {
@@ -677,30 +776,36 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
-  max-width: 44px;
-  padding: 6px 0 5px;
+  max-width: 52px;
+  padding: 6px 0 6px;
   border: 0;
   border-radius: 6px;
-  background: linear-gradient(180deg, #34363b, #222327);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #0b0b0d, 0 4px 6px rgba(0, 0, 0, 0.5);
+  background: var(--ld-cap);
+  box-shadow: var(--ld-cap-shadow);
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 60ms, box-shadow 60ms;
 }
-.flashKey:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 #0b0b0d, 0 1px 2px rgba(0, 0, 0, 0.5); }
-.flashKey:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 2px; }
+.flashKey:active { transform: translateY(3px); box-shadow: var(--ld-cap-down); }
+.flashKey:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 3px; }
+/* A frosted window lit from behind */
 .flashLed {
-  width: 14px;
-  height: 3px;
+  width: 72%;
+  height: 7px;
   border-radius: 2px;
-  background: #3a2a14;
+  background: linear-gradient(180deg, #3e3426, #2a231a);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background 60ms, box-shadow 120ms;
 }
-.flashKey:active .flashLed { background: #fff1d6; box-shadow: 0 0 8px #ffd08a, 0 0 16px #ffae3d; }
+.flashKey:active .flashLed {
+  background: linear-gradient(180deg, #fffaf0, #ffe2b0);
+  box-shadow: 0 0 8px #ffd08a, 0 0 18px rgba(255, 174, 61, 0.8);
+}
 .flashText {
-  font: 600 8px/1 var(--ld-sans);
-  letter-spacing: 0.12em;
+  font: 700 8.5px/1 var(--ld-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ld-ink);
 }
@@ -725,13 +830,13 @@
 .tempoStep {
   border: 0;
   border-radius: 7px;
-  background: linear-gradient(180deg, #34363b, #222327);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 #0b0b0d, 0 3px 5px rgba(0, 0, 0, 0.5);
-  color: #d6d9de;
+  background: var(--ld-cap);
+  box-shadow: var(--ld-cap-shadow);
+  color: #ece6dc;
   font: 500 18px/1 var(--ld-sans);
   cursor: pointer;
 }
-.tempoStep:active { transform: translateY(2px); box-shadow: none; }
+.tempoStep:active { transform: translateY(3px); box-shadow: var(--ld-cap-down); }
 .tempoStep:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 2px; }
 .lcdGlass {
   position: relative;
@@ -744,7 +849,7 @@
   background:
     linear-gradient(170deg, rgba(255, 255, 255, 0.05), transparent 40%),
     linear-gradient(180deg, #160f05, #0b0803);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 0 1px #000, 0 0 0 3px #1b1917, 0 1px 0 3px rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 .lcdGhost,
@@ -785,8 +890,8 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 9px;
-  background: #0b0c0e;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: var(--ld-recess);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .beatLeds i {
   width: 13px;
@@ -814,18 +919,18 @@
   padding: 0 14px;
   border: 0;
   border-radius: 9px;
-  background: linear-gradient(180deg, #34363b, #222327);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #0b0b0d, 0 4px 6px rgba(0, 0, 0, 0.5);
-  color: #e7e9ee;
+  background: var(--ld-cap);
+  box-shadow: var(--ld-cap-shadow);
+  color: #efe9df;
   cursor: pointer;
   transition: transform 60ms, box-shadow 60ms;
 }
-.playKey:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 #0b0b0d; }
+.playKey:active { transform: translateY(3px); box-shadow: var(--ld-cap-down); }
 .playKey:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 2px; }
 .playIcon {
   width: 0;
   height: 0;
-  border-left: 10px solid #5b6068;
+  border-left: 10px solid #7a736a;
   border-top: 6px solid transparent;
   border-bottom: 6px solid transparent;
 }
@@ -856,24 +961,25 @@
   height: 42px;
   border: 0;
   border-radius: 7px;
-  background: linear-gradient(180deg, #303237, #212226);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 2px 0 #0b0b0d, 0 3px 5px rgba(0, 0, 0, 0.5);
+  background: var(--ld-cap);
+  box-shadow: var(--ld-cap-shadow);
   color: var(--ld-ink);
-  font: 600 9.5px/1 var(--ld-sans);
+  font: 700 9.5px/1 var(--ld-sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
   transition: transform 60ms, color 120ms;
 }
 .chaseKey:active,
-.storeKey:active { transform: translateY(2px); }
+.storeKey:active { transform: translateY(3px); box-shadow: var(--ld-cap-down); }
 .chaseKey:focus-visible,
 .storeKey:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 2px; }
 .keyLed {
-  width: 16px;
-  height: 3px;
+  width: 18px;
+  height: 4px;
   border-radius: 2px;
-  background: #2f2414;
+  background: #3a2e1c;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7);
 }
 .chaseKey[data-checked],
 .chaseKey[aria-checked="true"] { color: #fff; }
@@ -901,13 +1007,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0 10px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.05));
+  gap: 10px;
+  padding: 8px 0 6px;
 }
 .masterName {
-  font: 600 9.5px/1 var(--ld-sans);
+  font: 700 10px/1 var(--ld-sans);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ld-ink);
@@ -928,64 +1032,70 @@
 }
 .cuePad {
   --cue-lv: 1;
+  --lens: 0.4;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
   min-width: 0;
-  height: 76px;
-  padding: 9px 8px 8px;
-  border: 1px solid color-mix(in srgb, var(--cue-a) 28%, #0b0b0d);
+  height: 82px;
+  padding: 12px 12px 9px;
+  border: 0;
   border-radius: 9px;
-  background:
-    radial-gradient(120% 90% at 50% 115%, color-mix(in srgb, var(--cue-b) calc(var(--cue-lv) * 22%), transparent), transparent 70%),
-    linear-gradient(180deg, #1d1e22, #141518);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 14px color-mix(in srgb, var(--cue-a) calc(var(--cue-lv) * 10%), transparent),
-    0 3px 0 #0a0a0c,
-    0 4px 8px rgba(0, 0, 0, 0.5);
-  color: #e7e9ee;
+  background: var(--ld-cap);
+  box-shadow: var(--ld-cap-shadow);
+  color: #f6f1e8;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 70ms, box-shadow 200ms, border-color 200ms;
+  transition: transform 70ms, box-shadow 120ms;
 }
+/* The frosted window, lit from below by the cue's own colours */
 .cuePad::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--cue-a), var(--cue-b));
-  opacity: calc(0.25 + var(--cue-lv) * 0.35);
-}
-.cuePad:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 #0a0a0c; }
-.cuePad:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 2px; }
-.cuePad[data-active] {
-  border-color: color-mix(in srgb, var(--cue-a) 70%, #fff);
+  inset: 6px 6px 24px;
+  border-radius: 5px;
   background:
-    radial-gradient(120% 100% at 50% 110%, color-mix(in srgb, var(--cue-b) calc(var(--cue-lv) * 45%), transparent), transparent 75%),
-    radial-gradient(100% 80% at 50% -10%, color-mix(in srgb, var(--cue-a) calc(var(--cue-lv) * 35%), transparent), transparent 70%),
-    linear-gradient(180deg, #202126, #16171a);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 45%),
+    radial-gradient(120% 120% at 30% 110%, color-mix(in srgb, var(--cue-b) calc(var(--cue-lv) * var(--lens) * 100%), transparent), transparent 75%),
+    radial-gradient(120% 120% at 80% 0%, color-mix(in srgb, var(--cue-a) calc(var(--cue-lv) * var(--lens) * 110%), transparent), transparent 80%),
+    #1d1a18;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 22px color-mix(in srgb, var(--cue-a) calc(var(--cue-lv) * 30%), transparent),
-    0 0 18px color-mix(in srgb, var(--cue-a) calc(var(--cue-lv) * 35%), transparent),
-    0 3px 0 #0a0a0c;
+    inset 0 1px 3px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background 200ms;
 }
-.cuePad[data-active]::before { opacity: 1; box-shadow: 0 0 10px var(--cue-a); }
-.cuePad[data-armed] { border-color: #ff4a3d; animation: ldArmed 0.8s ease-in-out infinite; }
+.cuePad > * { position: relative; z-index: 1; }
+.cuePad:active { transform: translateY(3px); box-shadow: var(--ld-cap-down); }
+.cuePad:focus-visible { outline: 2px solid var(--ld-led); outline-offset: 3px; }
+/* The live cue: latched down, its window fully lit */
+.cuePad[data-active] {
+  --lens: 0.85;
+  transform: translateY(2px);
+  box-shadow:
+    var(--ld-cap-down),
+    0 0 16px -2px color-mix(in srgb, var(--cue-a) calc(var(--cue-lv) * 45%), transparent);
+}
+.cuePad[data-active]::before {
+  box-shadow:
+    inset 0 0 14px color-mix(in srgb, var(--cue-a) calc(var(--cue-lv) * 60%), transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--cue-a) 50%, transparent),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.cuePad[data-armed] { animation: ldArmed 0.8s ease-in-out infinite; }
 .cueNum {
-  font: 700 15px/1 var(--ld-mono);
-  color: #f2f3f5;
+  font: 700 16px/1 var(--ld-mono);
+  color: rgba(255, 250, 240, 0.82);
   letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
+.cuePad[data-active] .cueNum { color: #fff; }
 .cueName {
   max-width: 100%;
-  font: 600 9px/1.15 var(--ld-sans);
+  font: 700 9px/1.15 var(--ld-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ld-ink);
@@ -1008,7 +1118,7 @@
   position: relative;
   height: 6px;
   border-radius: 3px;
-  background: #0b0c0e;
+  background: var(--ld-recess);
   box-shadow: inset 0 1px 2px #000;
   overflow: hidden;
 }
@@ -1034,7 +1144,11 @@
   .scribble em { display: none; }
   .cueRow { grid-template-columns: minmax(0, 1fr); }
   .cues { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .cuePad { height: 62px; }
+  .cuePad { height: 66px; padding: 10px 9px 7px; }
+  .cuePad::before { inset: 5px 5px 21px; }
+  .faderScale span[data-label]::before { display: none; }
+  .scribble { font-size: 13px; }
+  .scribble::after { display: none; }
   .cueTools { grid-template-columns: 1fr auto 1fr; grid-template-rows: auto; }
   .cueTools .knobWrap { grid-row: auto; grid-column: auto; }
   .storeKey { width: 100%; }
@@ -1046,23 +1160,28 @@
 
 .brand {
   position: absolute;
-  right: 26px;
-  bottom: 10px;
+  right: 30px;
+  bottom: 50px;
   display: flex;
   align-items: baseline;
   gap: 10px;
 }
 .brandName {
-  font: 800 14px/1 var(--ld-sans);
-  letter-spacing: 0.06em;
-  color: #d9dce1;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8), 0 -1px 0 rgba(255, 255, 255, 0.05);
+  padding: 3px 7px 2px;
+  border-radius: 3px;
+  font: 850 13px/1 var(--ld-sans);
+  letter-spacing: 0.08em;
+  color: #2a2c30;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: linear-gradient(180deg, #ecebe8, #c4c4c3);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0, 0, 0, 0.6), 0 2px 3px rgba(0, 0, 0, 0.5);
 }
 .brandSub {
-  font: 600 8.5px/1 var(--ld-sans);
+  font: 700 9px/1 var(--ld-sans);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ld-ink-dim);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
 }
 
 /* ---------- Agent feedback: a short glow wherever the agent moved something ---------- */
@@ -1095,4 +1214,80 @@
   .live i,
   .storeKey[aria-pressed="true"] .keyLed,
   .cuePad[data-armed] { animation: none; }
+}
+
+/* ---------- Big screens: the whole desk scales up in two steps ---------- */
+
+@container (min-width: 1560px) {
+  .chassis { padding: 26px 26px 80px; }
+  .deck { gap: 18px; margin-top: 22px; }
+  .module { padding: 50px 22px 22px; }
+  .moduleTitle { font-size: 11px; padding: 6px 11px 5px; }
+  .knobWrap { --k: 66px; }
+  .knobWrap[data-size="lg"] { --k: 122px; }
+  .knobWrap[data-size="sm"] { --k: 50px; }
+  .knobLabel { font-size: 11px; }
+  .knobValue { font-size: 12px; min-height: 13px; }
+  .segItem { height: 36px; font-size: 11px; }
+  .swatch { padding: 9px 2px 8px; gap: 6px; }
+  .swatchLed { height: 6px; }
+  .swatchText { font-size: 9.5px; }
+  .faderSlider { height: 290px; }
+  .module[data-area="play"] .faderSlider { min-height: 280px; }
+  .faderCap { width: 42px; height: 58px; }
+  .faderCap { --ridges: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0 1px, rgba(0, 0, 0, 0.4) 1px 2px, transparent 2px 4px); }
+  .faderScale { inset: 29px -3px; }
+  .faderScale span[data-label]::before { font-size: 10.5px; top: -6px; }
+  .ledMeter { left: calc(50% + 24px); width: 5px; }
+  .faderControl { width: 46px; }
+  .scribble { font-size: 18px; padding: 7px 0 6px; max-width: 110px; }
+  .scribble em { font-size: 10px; }
+  .flashKey { max-width: 60px; padding: 8px 0; }
+  .flashText { font-size: 9.5px; }
+  .lcdGlass { height: 62px; }
+  .lcdGhost, .lcdInput { font-size: 40px; }
+  .tempoGroup { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .chaseKey, .storeKey { height: 50px; font-size: 10.5px; }
+  .storeKey { width: 84px; }
+  .cueTools { grid-template-columns: 84px auto; }
+  .playKey { min-height: 46px; }
+  .playText { font-size: 11px; }
+  .beatLeds i { width: 15px; height: 15px; }
+  .masterName { font-size: 11px; }
+  .cuePad { height: 94px; padding: 14px 14px 10px; }
+  .cuePad::before { inset: 7px 7px 28px; }
+  .cueNum { font-size: 19px; }
+  .cueName { font-size: 10px; }
+  .osd { font-size: 12px; left: 18px; right: 18px; bottom: 16px; }
+  .brand { bottom: 54px; }
+  .brandName { font-size: 15px; }
+  .brandSub { font-size: 10px; }
+}
+
+@container (min-width: 1980px) {
+  .module { padding: 56px 26px 26px; }
+  .moduleTitle { font-size: 12px; }
+  .knobWrap { --k: 76px; }
+  .knobWrap[data-size="lg"] { --k: 140px; }
+  .knobWrap[data-size="sm"] { --k: 56px; }
+  .knobLabel { font-size: 12px; }
+  .knobValue { font-size: 13px; }
+  .segItem { height: 40px; font-size: 12px; }
+  .swatchText { font-size: 10.5px; }
+  .faderSlider { height: 330px; }
+  .module[data-area="play"] .faderSlider { min-height: 330px; }
+  .faderCap { width: 46px; height: 64px; }
+  .faderScale { inset: 32px -3px; }
+  .faderScale span[data-label]::before { font-size: 11.5px; }
+  .ledMeter { left: calc(50% + 26px); }
+  .faderControl { width: 50px; }
+  .scribble { font-size: 20px; max-width: 124px; }
+  .flashKey { max-width: 66px; }
+  .flashText { font-size: 10.5px; }
+  .chaseKey, .storeKey { height: 56px; font-size: 11.5px; }
+  .masterName { font-size: 12px; }
+  .cuePad { height: 106px; }
+  .cuePad::before { inset: 8px 8px 31px; }
+  .cueNum { font-size: 21px; }
+  .cueName { font-size: 11px; }
 }

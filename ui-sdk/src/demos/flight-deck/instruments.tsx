@@ -43,10 +43,23 @@ function Defs() {
           <stop offset="100%" stopColor="#0b0c0e" />
         </radialGradient>
         <linearGradient id="fd-bezel" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#5d6168" />
-          <stop offset="45%" stopColor="#1d1f23" />
-          <stop offset="100%" stopColor="#3b3e44" />
+          <stop offset="0%" stopColor="#7a7e85" />
+          <stop offset="40%" stopColor="#222428" />
+          <stop offset="100%" stopColor="#4a4d53" />
         </linearGradient>
+        <linearGradient id="fd-case" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2c2d30" />
+          <stop offset="100%" stopColor="#141517" />
+        </linearGradient>
+        <radialGradient id="fd-screw" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#e9eaec" />
+          <stop offset="55%" stopColor="#8d9096" />
+          <stop offset="100%" stopColor="#4a4c51" />
+        </radialGradient>
+        <radialGradient id="fd-glare" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.13" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id="fd-hub" cx="35%" cy="35%" r="70%">
           <stop offset="0%" stopColor="#6a6e75" />
           <stop offset="100%" stopColor="#141518" />
@@ -87,19 +100,24 @@ function Gauge({ label, value, title, children, lit = true }: { label: string; v
   return (
     <Readout className="fd-gauge" aria-label={label} value={value} data-lit={lit || undefined}>
       <svg viewBox="-100 -100 200 200" className="fd-gauge-svg" aria-hidden="true">
-        <circle r="99" fill="#050506" />
-        <circle r="97" fill="url(#fd-bezel)" />
+        {/* A square instrument case, screwed to the panel at its corners */}
+        <rect x="-99" y="-99" width="198" height="198" rx="20" fill="url(#fd-case)" />
+        <rect x="-98.5" y="-98.5" width="197" height="197" rx="19.5" fill="none" stroke="#fff" strokeOpacity="0.07" />
+        <circle r="95" fill="#050506" />
+        <circle r="93.5" fill="url(#fd-bezel)" />
         <circle r="88" fill="#060607" />
         <circle r="86" fill="url(#fd-face)" />
         {children}
         <circle r="86" fill="url(#fd-glass)" pointerEvents="none" />
+        <ellipse cx="-14" cy="-50" rx="62" ry="24" transform="rotate(-24 -14 -50)" fill="url(#fd-glare)" pointerEvents="none" />
         <circle r="86" fill="none" stroke="#000" strokeOpacity="0.6" strokeWidth="5" />
         {[45, 135, 225, 315].map((a) => {
-          const [x, y] = polar(a, 93);
+          const [x, y] = polar(a, 120);
           return (
             <g key={a} transform={`translate(${x} ${y}) rotate(${a * 1.7})`}>
-              <circle r="4.2" fill="url(#fd-hub)" stroke="#000" strokeWidth="0.8" />
-              <line x1="-3" y1="0" x2="3" y2="0" stroke="#0a0a0a" strokeWidth="1.2" />
+              <circle r="6.5" fill="#0a0a0b" />
+              <circle r="5.4" fill="url(#fd-screw)" />
+              <line x1="-4" y1="0" x2="4" y2="0" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
             </g>
           );
         })}

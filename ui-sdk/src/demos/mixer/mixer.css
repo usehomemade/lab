@@ -1,22 +1,21 @@
 .mixer-root {
   --acc: var(--demo-accent, #f2a93b);
-  --panel: #17181b;
-  --ink: #e9e4d8;
-  --ink-dim: #8f8a7f;
-  --print: #cfc8b8;
+  --panel: #1f1d1b;
+  --ink: #efe8d8;
+  --ink-dim: #a49c8e;
+  --print: #ddd4c1;
   --wood-a: #5a321c;
   --wood-b: #2e170b;
   position: relative;
   box-sizing: border-box;
   width: 100%;
+  max-width: 1840px;
+  margin-inline: auto;
   min-height: 100%;
-  padding: clamp(10px, 1.6vw, 24px);
+  padding: 0;
   color: var(--ink);
   font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  background:
-    radial-gradient(1200px 500px at 50% -10%, rgba(242, 169, 59, 0.09), transparent 60%),
-    radial-gradient(900px 600px at 50% 120%, rgba(90, 120, 255, 0.05), transparent 60%),
-    #0b0b0d;
+  background: transparent;
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 1.4vw, 18px);
@@ -44,8 +43,10 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 30%),
     linear-gradient(90deg, var(--wood-b), var(--wood-a) 8%, #6b3d22 50%, var(--wood-a) 92%, var(--wood-b));
   box-shadow:
-    0 30px 60px -20px rgba(0, 0, 0, 0.9),
-    0 2px 0 rgba(255, 255, 255, 0.08) inset,
+    0 1px 0 rgba(0, 0, 0, 0.9),
+    0 4px 6px -2px rgba(0, 0, 0, 0.7),
+    0 28px 44px -22px rgba(0, 0, 0, 0.85),
+    0 2px 0 rgba(255, 230, 200, 0.14) inset,
     0 -2px 0 rgba(0, 0, 0, 0.5) inset;
 }
 .mixer-deck::before,
@@ -218,8 +219,12 @@
   width: 100%;
   height: auto;
   border-radius: 5px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 6px 16px rgba(0, 0, 0, 0.55) inset;
-  filter: drop-shadow(0 0 0 transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 190, 90, 0.15);
+  filter: saturate(0.92) brightness(0.94);
+  transition: filter 0.6s ease;
+}
+.mixer-root[data-mode="play"] .mixer-vu-face {
+  filter: saturate(1) brightness(1.02);
 }
 .mixer-root[data-mode="play"] .mixer-vu-face {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 26px rgba(255, 190, 90, 0.35);
@@ -233,9 +238,10 @@
   border-radius: 5px;
   pointer-events: none;
   background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 28%, transparent 29%),
-    radial-gradient(140% 80% at 50% 120%, rgba(0, 0, 0, 0.35), transparent 60%);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45) inset;
+    linear-gradient(165deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.06) 30%, transparent 31%),
+    radial-gradient(120% 70% at 50% 115%, rgba(255, 170, 60, 0.18), transparent 60%),
+    radial-gradient(140% 90% at 50% 50%, transparent 55%, rgba(40, 20, 0, 0.35));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5) inset, 0 0 0 1px rgba(0, 0, 0, 0.35) inset;
 }
 
 .mixer-scorecard {
@@ -380,14 +386,18 @@
 
 /* ---------- the desk ---------- */
 .mixer-desk {
+  container: mixdesk / inline-size;
   display: flex;
   align-items: stretch;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(0, 0, 0, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 4px 6px -2px rgba(0, 0, 0, 0.7),
+    0 36px 60px -28px rgba(0, 0, 0, 0.9);
 }
 .mixer-cheek {
-  flex: 0 0 clamp(10px, 1.6vw, 22px);
+  flex: 0 0 clamp(10px, 1.2vw, 16px);
   background:
     repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px 11px, rgba(255, 210, 160, 0.05) 11px 13px, transparent 13px 21px),
     linear-gradient(90deg, var(--wood-b), var(--wood-a) 40%, #7a4626 60%, var(--wood-b));
@@ -400,9 +410,9 @@
   display: flex;
   gap: 0;
   background:
-    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 2px),
-    linear-gradient(180deg, #2c2e33, #1d1f23 40%, #16171a);
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 236, 210, 0.07), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 2px),
+    linear-gradient(180deg, #33302d, #24221f 40%, #1b1a18);
 }
 .mixer-surface::after {
   content: "";
@@ -412,24 +422,29 @@
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 -30px 60px -30px rgba(0, 0, 0, 0.7) inset;
 }
 .mixer-strips {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
-  scrollbar-color: #444 transparent;
+  scrollbar-color: #5a554e transparent;
+}
+/* Silkscreened bank hint, shown only when the strips have to scroll */
+.mixer-bank-hint {
+  display: none;
 }
 .mixer-strip {
-  --fh: 210px;
+  --fh: clamp(210px, 17cqi, 300px);
   position: relative;
-  flex: 1 0 92px;
-  min-width: 92px;
+  flex: 1 0 96px;
+  min-width: 96px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 12px 8px 14px;
+  padding: 14px 4px 14px;
   scroll-snap-align: start;
   border-right: 1px solid rgba(0, 0, 0, 0.6);
   box-shadow: 1px 0 0 rgba(255, 255, 255, 0.04);
@@ -442,8 +457,11 @@
   right: 0;
   height: 3px;
   background: var(--ch);
-  opacity: 0.55;
-  box-shadow: 0 0 12px var(--ch);
+  opacity: 0.4;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.mixer-strip[data-live]::before {
+  box-shadow: 0 0 10px var(--ch);
 }
 .mixer-strip[data-live]::before {
   opacity: 1;
@@ -457,12 +475,13 @@
   gap: 6px;
   padding: 5px 6px;
   border-radius: 2px;
-  color: #2a2016;
+  color: #241a10;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 50%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 45%, rgba(120, 90, 40, 0.08)),
     repeating-linear-gradient(90deg, rgba(120, 100, 60, 0.07) 0 1px, transparent 1px 3px),
-    #eadfc4;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.25);
+    repeating-linear-gradient(2deg, rgba(150, 120, 70, 0.05) 0 2px, transparent 2px 5px),
+    rgba(236, 225, 196, 0.96);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.35);
   transform: rotate(-0.6deg);
   clip-path: polygon(0 3%, 4% 0, 30% 4%, 60% 0, 96% 3%, 100% 0, 100% 96%, 94% 100%, 64% 96%, 30% 100%, 3% 97%, 0 100%);
 }
@@ -482,6 +501,9 @@
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
 }
 .mixer-scribble-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: "Marker Felt", "Bradley Hand", "Segoe Print", "Comic Neue", "Chalkboard SE", cursive;
   font-size: 14px;
   font-weight: 700;
@@ -491,18 +513,21 @@
 .mixer-knobs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 4px;
+  gap: 8px 0;
   width: 100%;
+}
+.mixer-strip .mixer-knob {
+  --ks: clamp(31px, 3.05cqi, 50px);
 }
 .mixer-eq {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 4px;
-  padding: 7px 2px 6px;
+  gap: 8px 0;
+  padding: 7px 0 6px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.22);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.55) inset;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.18));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.55) inset;
 }
 
 /* ---------- knob ---------- */
@@ -515,7 +540,7 @@
   touch-action: none;
 }
 .mixer-knob[data-size="lg"] {
-  --ks: 54px;
+  --ks: clamp(50px, 4.6cqi, 68px);
 }
 .mixer-knob-body {
   position: relative;
@@ -532,10 +557,12 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  transform: rotate(-135deg);
 }
+/* Rotate inside the SVG, so the knob's layout box stays square */
 .mixer-knob-arc-bg,
 .mixer-knob-arc {
+  transform: rotate(-135deg);
+  transform-origin: 50px 50px;
   fill: none;
   stroke-width: 3.2;
   stroke-linecap: round;
@@ -545,15 +572,13 @@
   stroke-dasharray: 270 360;
 }
 .mixer-knob-arc {
-  stroke: var(--k);
-  filter: drop-shadow(0 0 2.5px var(--k));
+  stroke: color-mix(in srgb, var(--k) 85%, white);
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--k) 60%, transparent));
   transition: stroke-dasharray 0.08s linear, stroke-dashoffset 0.08s linear;
 }
 .mixer-tick {
   stroke: rgba(207, 200, 184, 0.35);
   stroke-width: 1.2;
-  transform: rotate(135deg);
-  transform-origin: 50px 50px;
 }
 .mixer-tick-major {
   stroke: rgba(207, 200, 184, 0.75);
@@ -565,52 +590,61 @@
   height: var(--ks);
   border-radius: 50%;
   background:
-    repeating-conic-gradient(from 0deg, #0d0d0f 0deg 3deg, #3a3b40 3deg 4.5deg, #1b1c1f 4.5deg 7.5deg),
-    #1a1a1d;
+    repeating-conic-gradient(from 0deg, #121110 0deg 2.5deg, #4a4743 2.5deg 3.5deg, #23211f 3.5deg 6deg),
+    #1d1c1a;
   box-shadow:
-    0 calc(var(--ks) * 0.1) calc(var(--ks) * 0.2) rgba(0, 0, 0, 0.75),
-    0 2px 3px rgba(0, 0, 0, 0.9),
+    0 calc(var(--ks) * 0.12) calc(var(--ks) * 0.18) rgba(0, 0, 0, 0.7),
+    0 2px 2px rgba(0, 0, 0, 0.85),
     0 0 0 1px rgba(0, 0, 0, 0.9);
   transform: rotate(var(--a));
 }
+/* Fixed top light on the skirt: counter-rotates so the light stays put */
 .mixer-knob-skirt::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 245, 225, 0.22), transparent 40%, rgba(0, 0, 0, 0.45)),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.5) 100%);
+  transform: rotate(calc(var(--a) * -1));
   pointer-events: none;
 }
+/* Moulded plastic cap: a bevelled rim around a flat, satin top */
 .mixer-knob-cap {
   position: absolute;
-  inset: 16%;
+  inset: 14%;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), transparent 32%),
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--k) 88%, white) 0%, var(--k) 45%, color-mix(in srgb, var(--k) 55%, black) 100%);
+    radial-gradient(circle at 50% 50%, var(--k) 0 58%, transparent 60%),
+    conic-gradient(from 200deg, color-mix(in srgb, var(--k) 45%, black), color-mix(in srgb, var(--k) 80%, white) 25%, var(--k) 45%, color-mix(in srgb, var(--k) 40%, black) 70%, color-mix(in srgb, var(--k) 45%, black));
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.6),
-    0 1px 0 rgba(255, 255, 255, 0.4) inset,
-    0 -3px 5px rgba(0, 0, 0, 0.35) inset;
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 1px 2px rgba(0, 0, 0, 0.6);
 }
+/* Fixed overhead light on the satin top */
 .mixer-knob-cap::before {
   content: "";
   position: absolute;
-  inset: 18%;
+  inset: 20%;
   border-radius: 50%;
-  background: repeating-radial-gradient(circle, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 2.5px);
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255, 255, 255, 0.42), transparent 70%),
+    radial-gradient(circle at 50% 120%, rgba(0, 0, 0, 0.3), transparent 60%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--k) 60%, black) inset;
   transform: rotate(calc(var(--a) * -1));
 }
+/* Engraved pointer line, filled white */
 .mixer-knob-pointer {
   position: absolute;
   left: 50%;
-  top: -14%;
-  width: 2.5px;
-  height: 46%;
-  margin-left: -1.25px;
-  border-radius: 2px;
-  background: #fffdf5;
-  box-shadow: 0 0 4px rgba(255, 255, 255, 0.85), 0 0 1px #000;
+  top: 4%;
+  width: 2px;
+  height: 42%;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #fbf7ee;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.25);
 }
 .mixer-knob:has(:focus-visible) .mixer-knob-skirt {
   box-shadow:
@@ -660,12 +694,12 @@
   translate: -50% 0;
 }
 .mixer-legend {
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--print);
-  opacity: 0.85;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
 }
 .mixer-knob[data-agent] .mixer-knob-skirt {
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -772,9 +806,9 @@
   position: absolute;
   left: 0;
   translate: 0 50%;
-  font-size: 7.5px;
+  font-size: 8px;
   font-weight: 600;
-  color: rgba(207, 200, 184, 0.65);
+  color: rgba(221, 212, 193, 0.75);
   font-variant-numeric: tabular-nums;
 }
 .mixer-fader-scale span::after {
@@ -807,8 +841,11 @@
   width: 6px;
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #000, #121214 50%, #000);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: linear-gradient(90deg, #000, #141210 50%, #000);
+  box-shadow:
+    0 0 0 1px #0a0908,
+    0 0 0 2px rgba(255, 240, 220, 0.08),
+    0 2px 3px rgba(0, 0, 0, 0.8) inset;
 }
 .mixer-fader-fill {
   position: absolute;
@@ -824,17 +861,18 @@
   left: 50%;
   width: 30px;
   height: 46px;
-  margin-left: -15px;
   border-radius: 4px;
   cursor: grab;
   background:
-    repeating-linear-gradient(180deg, transparent 0 4px, rgba(0, 0, 0, 0.32) 4px 5px, rgba(255, 255, 255, 0.18) 5px 6px),
-    linear-gradient(90deg, #9a9ca2, #e6e8ec 30%, #f5f6f8 50%, #c9ccd2 70%, #85878d);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 18%, transparent 40%, rgba(0, 0, 0, 0.18) 50%, transparent 60%, transparent 82%, rgba(0, 0, 0, 0.3)),
+    repeating-linear-gradient(180deg, transparent 0 4px, rgba(0, 0, 0, 0.22) 4px 5px, rgba(255, 255, 255, 0.16) 5px 6px),
+    linear-gradient(90deg, #8c8e93, #dadcdf 28%, #f1f1f2 50%, #c3c5c9 72%, #7d7f84);
   box-shadow:
     0 0 0 1px #111,
-    0 10px 14px rgba(0, 0, 0, 0.7),
+    0 12px 14px -2px rgba(0, 0, 0, 0.65),
     0 3px 4px rgba(0, 0, 0, 0.6),
-    0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.35) inset;
 }
 .mixer-fader-cap i {
   position: absolute;
@@ -857,7 +895,6 @@
 }
 .mixer-fader[data-master] .mixer-fader-cap {
   width: 34px;
-  margin-left: -17px;
   background:
     repeating-linear-gradient(180deg, transparent 0 4px, rgba(0, 0, 0, 0.4) 4px 5px, rgba(255, 255, 255, 0.12) 5px 6px),
     linear-gradient(90deg, #6d1d16, #d23a2c 35%, #e8503f 50%, #b72f23 70%, #5c1610);
@@ -909,9 +946,9 @@
 
 /* ---------- master ---------- */
 .mixer-master {
-  --fh: 210px;
+  --fh: clamp(210px, 17cqi, 300px);
   position: relative;
-  flex: 0 0 210px;
+  flex: 0 0 clamp(196px, 17cqi, 260px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -920,7 +957,7 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #34363c, #232428);
+    linear-gradient(180deg, #3a3733, #292724);
   border-left: 1px solid #000;
   box-shadow: 1px 0 0 rgba(255, 255, 255, 0.06) inset;
 }
@@ -1005,7 +1042,6 @@
 }
 @media (max-width: 720px) {
   .mixer-root {
-    padding: 8px;
     gap: 10px;
   }
   .mixer-bridge {
@@ -1040,41 +1076,42 @@
     font-size: 32px;
   }
   .mixer-desk {
-    flex-direction: column;
     border-radius: 14px;
   }
   .mixer-cheek {
     display: none;
   }
+  .mixer-strip {
+    --fh: 190px;
+    flex: 0 0 100px;
+    padding: 12px 5px 12px;
+  }
+}
+/* Narrow desk: the master section moves under the strips, as a row. */
+@container mixdesk (max-width: 1000px) {
   .mixer-surface {
     flex-direction: column;
   }
-  .mixer-strip {
-    --fh: 190px;
-    flex: 0 0 104px;
-    padding: 10px 6px 12px;
-  }
-  .mixer-strip .mixer-knob {
-    --ks: 34px;
-  }
-  .mixer-knobs,
-  .mixer-eq {
-    column-gap: 0;
-  }
   .mixer-master {
+    --fh: 150px;
     flex: none;
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "head head" "knobs bay" "gr bay" "lvl lvl";
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    grid-template-areas: "head head head" "knobs gr bay" "knobs lvl bay";
+    align-items: center;
+    gap: 10px 18px;
+    padding: 12px 16px 16px;
     border-left: 0;
     border-top: 1px solid #000;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
   }
   .mixer-master-head {
     grid-area: head;
   }
   .mixer-master-knobs {
     grid-area: knobs;
+    grid-template-columns: repeat(4, 1fr);
   }
   .mixer-gr {
     grid-area: gr;
@@ -1085,6 +1122,58 @@
   }
   .mixer-master > .mixer-readout {
     grid-area: lvl;
+  }
+}
+@container mixdesk (max-width: 560px) {
+  .mixer-master {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head head" "knobs bay" "gr bay" "lvl lvl";
+  }
+  .mixer-master-knobs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* Too narrow for eight strips: they slide, and the desk says so. */
+@container mixdesk (max-width: 800px) {
+  .mixer-bank-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 0 2px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  }
+  .mixer-bank-hint span {
+    color: var(--acc);
+    animation: mixer-nudge 1.6s ease-in-out infinite;
+  }
+  .mixer-bank-hint span:first-child {
+    animation-direction: reverse;
+  }
+  /* Edge shadows: the strips visibly run on past the edge */
+  .mixer-strips {
+    padding-bottom: 6px;
+    scrollbar-width: auto;
+    scrollbar-color: #c9c1b0 #0e0d0c;
+    background:
+      linear-gradient(90deg, #2a2825 30%, transparent) left / 30px 100% no-repeat local,
+      linear-gradient(-90deg, #2a2825 30%, transparent) right / 30px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.7), transparent) left / 18px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.7), transparent) right / 18px 100% no-repeat scroll;
+  }
+}
+@keyframes mixer-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

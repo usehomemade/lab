@@ -10,41 +10,15 @@
     "OPENAI_API_KEY",
     { "key": "OPENAI_MODEL", "default": "gpt-5.6-terra" },
   ],
-  // One build (dist/) and four servers: each console is its own service with its own public link.
+  // One build (dist/) and one server: the 3D drum machine on port 3000. The other
+  // consoles stay in the code; run one locally with DEMO=<id> (see the README).
   "services": {
-    "drum-machine": {
-      "cmd": "exec env PORT=3001 DEMO=drum-machine node server.mjs",
-      "displayName": "Drum machine",
+    "drum-machine-3d": {
+      "cmd": "exec env PORT=3000 DEMO=drum-machine-3d node server.mjs",
+      "displayName": "Drum machine 3D",
       "healthcheck": { "path": "/api/health" },
       "order": 1,
-      "port": 3001,
-      "share": "public",
-      "url": true,
-    },
-    "lighting-desk": {
-      "cmd": "exec env PORT=3002 DEMO=lighting-desk node server.mjs",
-      "displayName": "Lighting desk",
-      "healthcheck": { "path": "/api/health" },
-      "order": 2,
-      "port": 3002,
-      "share": "public",
-      "url": true,
-    },
-    "flight-deck": {
-      "cmd": "exec env PORT=3003 DEMO=flight-deck node server.mjs",
-      "displayName": "Flight deck",
-      "healthcheck": { "path": "/api/health" },
-      "order": 3,
-      "port": 3003,
-      "share": "public",
-      "url": true,
-    },
-    "mixer": {
-      "cmd": "exec env PORT=3004 DEMO=mixer node server.mjs",
-      "displayName": "Tape studio mixer",
-      "healthcheck": { "path": "/api/health" },
-      "order": 4,
-      "port": 3004,
+      "port": 3000,
       "share": "public",
       "url": true,
     },

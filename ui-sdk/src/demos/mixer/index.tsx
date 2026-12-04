@@ -345,6 +345,9 @@ export default function Demo() {
       <section className="mixer-desk" aria-label="Mixing desk">
         <div className="mixer-cheek" aria-hidden="true" />
         <div className="mixer-surface">
+          <div className="mixer-bank-hint" aria-hidden="true">
+            <span>◂</span> Channels 1–8 · slide sideways <span>▸</span>
+          </div>
           <div className="mixer-strips">
             {CHANNELS.map((ch, i) => (
               <ChannelStrip
